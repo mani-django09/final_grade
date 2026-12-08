@@ -3,12 +3,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useSeo } from "@/hooks/useSeo";
 
-const LAST_UPDATED = "September 14, 2026";
+const LAST_UPDATED = "December 8, 2026";
 
 export default function Privacy() {
   useSeo({
     title: "Privacy Policy – FinalGradeCalculators.us",
-    description: "How FinalGradeCalculators.us handles your data. We don't use cookies, analytics, or local storage — every calculation runs in your browser and nothing is saved anywhere.",
+    description: "How FinalGradeCalculators.us handles your data. We use Google Analytics to measure site traffic. Every calculation runs in your browser and your inputs are never saved.",
     path: "/privacy",
   });
 
@@ -78,10 +78,10 @@ export default function Privacy() {
         <div className="pv-summary">
           <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0f172a", margin: "0 0 16px" }}>The short version</h2>
           {[
-            "We don't use cookies, analytics, or tracking scripts of any kind",
-            "Nothing you type is sent to a server or stored anywhere — not even in your browser",
+            "We use Google Analytics (which sets cookies) to understand how the site is used",
+            "The numbers you type into the calculators are never sent to a server or stored",
             "Refresh the page and every input is gone, because none of it was ever saved",
-            "No account, no sign-up, no personal information collected",
+            "No account, no sign-up, and we never ask for your name or email",
           ].map((line, i) => (
             <div key={i} className="pv-check">
               <span className="pv-check-icon">✓</span>
@@ -106,11 +106,19 @@ export default function Privacy() {
             <h2><span className="pv-icon-box" style={{ background: "#dcfce7" }}><Eye style={{ width: 18, height: 18, color: "#16a34a" }} /></span>What we don't collect</h2>
             <ul>
               <li><strong>Your calculator inputs</strong> — grades, weights, course names, GPA data. None of it is transmitted anywhere.</li>
-              <li><strong>Cookies</strong> — this site doesn't set any.</li>
-              <li><strong>Local storage or session storage</strong> — nothing is saved to your browser either. Refresh the page and you're starting from a clean slate.</li>
-              <li><strong>Analytics or tracking</strong> — there's currently no analytics service connected to this site. If that changes, this page will be updated to say so before it happens.</li>
+              <li><strong>Local storage or session storage</strong> — the calculators don't save what you type. Refresh the page and you're starting from a clean slate.</li>
               <li><strong>Personal information</strong> — no name, email, or account is ever requested.</li>
             </ul>
+          </div>
+
+          <div className="pv-section">
+            <h2>Analytics and cookies</h2>
+            <p>
+              This site uses Google Analytics, loaded through Google Tag Manager, to see which pages are visited and how people find them. Google Analytics sets cookies and collects information such as the pages you view, your browser and device type, and your approximate location. The numbers you type into the calculators are not sent to it.
+            </p>
+            <p>
+              You can block these cookies in your browser settings or use the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics opt-out add-on</a>. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses data from sites that use its services</a>.
+            </p>
           </div>
 
           <div className="pv-section">
@@ -123,14 +131,14 @@ export default function Privacy() {
           <div className="pv-section">
             <h2>Children's privacy</h2>
             <p>
-              This site is built for students of any age. Since nothing is collected from anyone, there's nothing here that would put a younger student's data at risk.
+              This site is built for students of any age. We don't ask anyone for personal information. The only data collected is the usage analytics described above.
             </p>
           </div>
 
           <div className="pv-section">
             <h2>Changes to this policy</h2>
             <p>
-              If how this site handles data ever changes — say, if we add analytics or any form of tracking in the future — this page will be updated first, with a new "last updated" date at the top, before that change takes effect.
+              If how this site handles data ever changes, this page will be updated with a new "last updated" date at the top.
             </p>
           </div>
 

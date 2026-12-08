@@ -2,6 +2,13 @@
 <html lang="en">
 
   <head>
+    <!-- Google tag -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W3M4SRC4"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Final Grade Calculator – Find Out What You Need on Your Final Exam</title>
@@ -112,14 +119,6 @@
 
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-    <!--
-      Analytics script goes here once there's a real endpoint + site ID to
-      point it at. The placeholder that used to sit here (%VITE_ANALYTICS_ENDPOINT%,
-      %VITE_ANALYTICS_WEBSITE_ID%) was never substituted with real values, so
-      every page load tried to load a script from a literal "%..." URL and
-      failed — the site has been shipping with zero analytics.
-    -->
-  </body>
+    <script type="module" src="/src/main.tsx"></script>  </body>
 
 </html>
