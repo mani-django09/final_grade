@@ -101,19 +101,19 @@ export default function GpaCalculator() {
       <style>{`
         .row-points {
           display: inline-block; text-align: center; border-radius: 10px; padding: 9px 0;
-          font-size: 0.85rem; font-weight: 800; color: #111; background: #fde047;
+          font-size: 0.82rem; font-weight: 700; color: #713f12; background: #fef9c3;
           font-variant-numeric: tabular-nums;
         }
-        .row-points.empty { color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.12); font-weight: 600; }
+        .row-points.empty { color: #9ca3af; background: #f3f4f6; font-weight: 600; }
         .cum-toggle {
           display: flex; align-items: center; gap: 10px; cursor: pointer;
-          font-size: 0.9rem; font-weight: 700; color: #fff;
-          padding: 13px 16px; background: rgba(255,255,255,0.14); border-radius: 12px;
+          font-size: 0.85rem; font-weight: 600; color: #111;
+          padding: 11px 14px; background: #fafaf9; border: 1px solid #eeeeec; border-radius: 10px;
         }
         .cum-toggle input { width: 18px; height: 18px; accent-color: #111; cursor: pointer; }
         .cum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
         .cum-banner {
-          margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(253,224,71,0.12); border: 1px solid rgba(253,224,71,0.35); color: #fde047;
+          margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fefce8; border: 1px solid #fde68a; color: #713f12;
           display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
         }
         .cum-banner small { display: block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }

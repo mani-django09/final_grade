@@ -71,15 +71,15 @@ export default function SatScoreCalculator() {
     <div className="dc-page">
       <style>{`
         .sat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .sat-card { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 18px; }
-        .sat-card h3 { margin: 0 0 14px; font-size: 1.05rem; font-weight: 800; color: #fff; }
-        .sat-card label { display: block; font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.8); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+        .sat-card { background: #fafaf9; border: 1px solid #eeeeec; border-radius: 12px; padding: 14px; }
+        .sat-card h3 { margin: 0 0 12px; font-size: 0.95rem; font-weight: 700; color: #111; }
+        .sat-card label { display: block; font-size: 0.72rem; font-weight: 600; color: #6b7280; margin-bottom: 6px; }
         .sat-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-        .sat-sec-score { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; }
-        .sat-sec-score b { display: block; font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-        .sat-sec-score span { font-size: 0.68rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.04em; }
+        .sat-sec-score { background: #fff; border: 1px solid #eeeeec; border-radius: 10px; padding: 8px 12px; }
+        .sat-sec-score b { display: block; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #111; }
+        .sat-sec-score span { font-size: 0.64rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; }
         .sat-total { font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; margin: 0; font-variant-numeric: tabular-nums; }
-        .sat-total small { font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.4); margin-left: 4px; letter-spacing: 0; }
+        .sat-total small { font-size: 0.95rem; font-weight: 600; color: #9ca3af; margin-left: 4px; letter-spacing: 0; }
         @media (max-width: 720px) { .sat-grid { grid-template-columns: 1fr; } .sat-total { font-size: 2.1rem; } }
       `}</style>
 

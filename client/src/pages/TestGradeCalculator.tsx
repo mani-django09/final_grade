@@ -96,23 +96,23 @@ export default function TestGradeCalculator() {
   return (
     <div className="dc-page">
       <style>{`
-        .tg-label { display: block; font-size: 0.75rem; font-weight: 700; color: rgba(255,255,255,0.88); margin-bottom: 8px; }
-        .tg-input { height: 58px; font-size: 1.35rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+        .tg-label { display: block; font-size: 0.72rem; font-weight: 600; color: #6b7280; margin-bottom: 6px; }
+        .tg-input { height: 48px; font-size: 1.2rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
         .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
         .quick-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
         .quick-btn {
-          flex: 1; min-width: 40px; min-height: 44px; border-radius: 10px; border: none;
-          background: rgba(255,255,255,0.16); color: #fff; font-size: 0.8rem; font-weight: 800;
+          flex: 1; min-width: 40px; min-height: 36px; border-radius: 8px; border: 1px solid #e5e7eb;
+          background: #fff; color: #374151; font-size: 0.8rem; font-weight: 600;
           cursor: pointer; transition: background 0.15s; font-variant-numeric: tabular-nums;
         }
-        .quick-btn:hover:not(.on) { background: rgba(255,255,255,0.28); }
-        .quick-btn.on { background: #111; }
+        .quick-btn:hover:not(.on) { background: #f9fafb; border-color: #d1d5db; }
+        .quick-btn.on { background: #111; border-color: #111; color: #fff; }
 
         .stepper { display: flex; gap: 8px; }
         .step-btn {
-          width: 52px; flex-shrink: 0; border-radius: 12px; border: none;
-          background: #111; color: #fff; cursor: pointer;
+          width: 48px; flex-shrink: 0; border-radius: 10px; border: 1px solid #e5e7eb;
+          background: #fff; color: #111; cursor: pointer;
           display: flex; align-items: center; justify-content: center; transition: transform 0.1s, opacity 0.15s;
         }
         .step-btn:active:not(:disabled) { transform: scale(0.94); }

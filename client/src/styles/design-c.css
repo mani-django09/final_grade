@@ -41,61 +41,58 @@
 .dc-split .dc-panel { margin: 0; width: 100%; }
 
 /* ── Calculator panel ───────────────────────────── */
+/* Clean white card, matching the homepage calculator. */
 .dc-panel {
   position: relative; overflow: hidden; max-width: 1100px; margin: 0 auto;
-  border-radius: 32px; padding: 36px 40px; color: #fff;
-  background: linear-gradient(145deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
-  box-shadow: 0 30px 60px -20px rgba(79,70,229,0.55);
-}
-.dc-panel::before {
-  content: ''; position: absolute; width: 420px; height: 420px; border-radius: 50%;
-  background: rgba(255,255,255,0.12); right: -150px; top: -170px; pointer-events: none;
+  border-radius: 20px; padding: 26px 28px; color: #111;
+  background: #fff; border: 1px solid #e7e5e4;
+  box-shadow: 0 1px 2px rgba(17,17,17,0.04), 0 12px 32px -12px rgba(17,17,17,0.12);
 }
 .dc-panel > * { position: relative; }
-.dc-panel-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-.dc-panel-title { font-size: 1.4rem; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
-.dc-hint { font-size: 0.8rem; color: rgba(255,255,255,0.8); margin: 10px 0 0; }
+.dc-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.dc-panel-title { font-size: 1.1rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; color: #111; }
+.dc-hint { font-size: 0.76rem; color: #6b7280; margin: 8px 0 0; line-height: 1.45; }
 
-.dc-seg { display: inline-flex; background: rgba(255,255,255,0.16); border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap; }
+.dc-seg { display: inline-flex; background: #f3f4f6; border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
 .dc-seg button {
-  border: none; background: none; color: rgba(255,255,255,0.85); cursor: pointer;
-  padding: 8px 16px; border-radius: 9px; font-size: 0.85rem; font-weight: 700;
-  transition: background 0.15s, color 0.15s; min-height: 38px;
+  border: none; background: none; color: #4b5563; cursor: pointer;
+  padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+  transition: background 0.15s, color 0.15s; min-height: 34px;
 }
-.dc-seg button:hover:not(.on) { color: #fff; background: rgba(255,255,255,0.1); }
+.dc-seg button:hover:not(.on) { color: #111; background: #e5e7eb; }
 .dc-seg button.on { background: #111; color: #fff; }
 
-.dc-col-head { font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.78); text-transform: uppercase; letter-spacing: 0.06em; }
+.dc-col-head { font-size: 0.72rem; font-weight: 600; color: #6b7280; }
 .dc-row {
-  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 14px; padding: 12px 14px; transition: background 0.15s;
+  background: #fafaf9; border: 1px solid #eeeeec;
+  border-radius: 12px; padding: 10px 12px; transition: background 0.15s, border-color 0.15s;
   animation: dcRowIn 0.25s ease both;
 }
-.dc-row:hover, .dc-row:focus-within { background: rgba(255,255,255,0.2); }
+.dc-row:hover, .dc-row:focus-within { background: #f5f5f4; border-color: #e7e5e4; }
 @keyframes dcRowIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 .dc-input, .dc-select {
-  height: 46px; width: 100%; background: #fff; color: #111;
-  border: 2px solid transparent; border-radius: 12px; outline: none;
-  font-size: 0.95rem; font-weight: 700; padding: 0 12px;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  height: 44px; width: 100%; background: #fff; color: #111;
+  border: 1px solid #e5e7eb; border-radius: 10px; outline: none;
+  font-size: 0.95rem; font-weight: 600; padding: 0 12px; font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
 .dc-input::placeholder { color: #a3a3a3; font-weight: 500; }
-.dc-input:hover:not(:focus), .dc-select:hover:not(:focus) { border-color: rgba(17,17,17,0.25); }
-.dc-input:focus, .dc-select:focus { border-color: #111; box-shadow: 0 0 0 4px rgba(255,255,255,0.3); }
+.dc-input:hover:not(:focus), .dc-select:hover:not(:focus) { border-color: #d1d5db; }
+.dc-input:focus, .dc-select:focus { border-color: #111; box-shadow: 0 0 0 3px rgba(17,17,17,0.08); }
 .dc-select {
   appearance: none; cursor: pointer; padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23111' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   background-position: right 8px center; background-repeat: no-repeat; background-size: 1.2em;
 }
-.dc-suffix { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #999; font-size: 0.8rem; font-weight: 700; pointer-events: none; }
+.dc-suffix { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 0.8rem; font-weight: 600; pointer-events: none; }
 
 .dc-del {
-  height: 38px; width: 38px; border-radius: 10px; border: none; background: none;
+  height: 36px; width: 36px; border-radius: 8px; border: none; background: none;
   display: flex; align-items: center; justify-content: center;
-  color: rgba(255,255,255,0.8); cursor: pointer; transition: background 0.15s, color 0.15s;
+  color: #9ca3af; cursor: pointer; transition: background 0.15s, color 0.15s;
 }
-.dc-del:hover:not(:disabled) { background: #111; color: #fff; }
+.dc-del:hover:not(:disabled) { background: #f3f4f6; color: #111; }
 .dc-del:disabled { opacity: 0.35; cursor: not-allowed; }
 /* Hover-to-reveal only where hover exists — touch users must always see it. */
 @media (hover: hover) {
@@ -103,77 +100,71 @@
   .dc-row:hover .dc-del, .dc-row:focus-within .dc-del { opacity: 1; }
 }
 
-.dc-actions { display: flex; gap: 10px; margin: 14px 0 18px; }
+.dc-actions { display: flex; gap: 8px; margin: 12px 0 16px; }
 .dc-add {
-  flex: 1; border: 1.5px dashed rgba(255,255,255,0.6); border-radius: 12px; padding: 12px;
+  flex: 1; border: 1px dashed #d1d5db; border-radius: 10px; padding: 10px;
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: 0.875rem; font-weight: 700; color: #fff; background: none; cursor: pointer;
+  font-size: 0.85rem; font-weight: 600; color: #374151; background: none; cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
-.dc-add:hover { background: rgba(255,255,255,0.12); border-color: #fff; }
+.dc-add:hover { background: #f9fafb; border-color: #9ca3af; }
 .dc-clear {
-  padding: 12px 20px; border-radius: 12px; border: none; cursor: pointer;
-  font-size: 0.875rem; font-weight: 700; color: #fff; background: rgba(255,255,255,0.16);
-  transition: background 0.15s;
+  padding: 10px 16px; border-radius: 10px; border: 1px solid #e5e7eb; cursor: pointer;
+  font-size: 0.85rem; font-weight: 600; color: #374151; background: #fff;
+  transition: background 0.15s, border-color 0.15s;
 }
-.dc-clear:hover { background: rgba(255,255,255,0.26); }
+.dc-clear:hover { background: #f9fafb; border-color: #d1d5db; }
 
 .dc-note {
   display: flex; gap: 10px; align-items: flex-start;
-  background: #fff; color: #111; border-radius: 12px; padding: 12px 14px;
-  font-size: 0.85rem; line-height: 1.5; margin-bottom: 16px;
+  background: #f9fafb; border: 1px solid #e5e7eb; color: #111; border-radius: 10px; padding: 10px 12px;
+  font-size: 0.82rem; line-height: 1.5; margin-bottom: 14px;
 }
-.dc-note.warn { box-shadow: inset 4px 0 0 #f59e0b; }
-.dc-note.bad { box-shadow: inset 4px 0 0 #ef4444; }
+.dc-note.warn { background: #fffbeb; border-color: #fde68a; }
+.dc-note.bad { background: #fef2f2; border-color: #fecaca; }
 
 .dc-btn {
-  width: 100%; height: 58px; border: none; border-radius: 14px; cursor: pointer;
-  background: #111; color: #fff; font-size: 1.05rem; font-weight: 800;
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  box-shadow: 0 10px 24px rgba(0,0,0,0.3); transition: background 0.15s, transform 0.15s;
+  width: 100%; height: 46px; border: none; border-radius: 10px; cursor: pointer;
+  background: #111; color: #fff; font-size: 0.92rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background 0.15s;
 }
-.dc-btn:hover:not(:disabled) { background: #000; transform: translateY(-1px); }
+.dc-btn:hover:not(:disabled) { background: #000; }
 .dc-btn:disabled { opacity: 0.7; cursor: wait; }
 
-/* ── Result card ────────────────────────────────── */
-/* One compact layout for every calculator: headline number + badge,
+/* ── Result ─────────────────────────────────────── */
+/* Sits inside the white panel under a divider: headline number + badge,
    a thin progress bar, then a hairline-divided row of supporting stats. */
 .dc-result {
-  margin-top: 16px; background: #111318; color: #fff; border-radius: 16px;
-  border: 1px solid rgba(255,255,255,0.08);
-  padding: 16px 18px; scroll-margin: 90px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  margin-top: 18px; padding: 16px 0 0; color: #111; scroll-margin: 90px;
+  border-top: 1px solid #eeeeec;
 }
-.dc-result.flash-a, .dc-result.flash-b { animation: dcFlash 0.9s ease-out; }
-@keyframes dcFlash {
-  0%   { box-shadow: 0 0 0 0 rgba(253,224,71,0.9); transform: scale(0.985); }
-  30%  { box-shadow: 0 0 0 5px rgba(253,224,71,0.5); transform: scale(1.005); }
-  100% { box-shadow: 0 0 0 0 rgba(253,224,71,0); transform: scale(1); }
-}
+.dc-result.flash-a, .dc-result.flash-b { animation: dcFlash 0.7s ease-out; }
+@keyframes dcFlash { 0% { background: #fefce8; } 100% { background: transparent; } }
 .dc-res-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.dc-res-label { color: rgba(255,255,255,0.5); font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 6px; }
-.dc-res-big { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
-.dc-res-big small { font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.4); margin-left: 3px; letter-spacing: 0; }
+.dc-res-label { color: #6b7280; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 6px; }
+.dc-res-big { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; color: #111; }
+.dc-res-big small { font-size: 0.95rem; font-weight: 600; color: #9ca3af; margin-left: 3px; letter-spacing: 0; }
 .dc-letter {
   display: inline-flex; align-items: baseline; gap: 6px; border-radius: 10px;
-  padding: 6px 12px; background: #fde047; color: #111;
+  padding: 5px 12px; background: #fef9c3; color: #713f12; border: 1px solid #fde68a;
 }
-.dc-letter b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-.dc-letter span { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; }
-.dc-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; margin-top: 14px; }
-.dc-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, #818cf8, #22d3ee); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+.dc-letter b { font-size: 1rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+.dc-letter span { font-size: 0.68rem; font-weight: 600; opacity: 0.85; }
+.dc-track { height: 6px; background: #f1f1ef; border-radius: 100px; overflow: hidden; margin-top: 14px; }
+.dc-fill { height: 100%; border-radius: 100px; background: #111; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
 .dc-chips {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
-  margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid #eeeeec;
 }
-.dc-chip { padding: 0 12px; border-left: 1px solid rgba(255,255,255,0.08); min-width: 0; }
+.dc-chip { padding: 0 12px; border-left: 1px solid #eeeeec; min-width: 0; }
 .dc-chip:first-child { padding-left: 0; border-left: none; }
-.dc-chip b { display: block; font-size: 0.98rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dc-chip span { display: block; margin-top: 2px; font-size: 0.64rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.05em; }
-.dc-res-note { font-size: 0.76rem; color: rgba(255,255,255,0.55); margin: 10px 0 0; line-height: 1.5; }
+.dc-chip b { display: block; font-size: 0.98rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; }
+.dc-chip span { display: block; margin-top: 2px; font-size: 0.64rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+.dc-res-note { font-size: 0.76rem; color: #6b7280; margin: 10px 0 0; line-height: 1.5; }
 .dc-empty {
-  margin-top: 16px; padding: 14px 16px; text-align: center; border-radius: 14px;
-  border: 1px dashed rgba(255,255,255,0.45); color: rgba(255,255,255,0.85); font-size: 0.85rem;
+  margin-top: 18px; padding: 14px 16px; text-align: center; border-radius: 10px;
+  border: 1px dashed #d1d5db; color: #6b7280; font-size: 0.85rem; background: #fafaf9;
 }
 .dc-micro { color: #666; font-size: 0.75rem; text-align: center; margin-top: 18px; }
 
@@ -243,7 +234,7 @@
 .dc-spin { animation: dcSpin 1s linear infinite; display: inline-flex; }
 
 @media (prefers-reduced-motion: reduce) {
-  .dc-result.flash-a, .dc-result.flash-b { animation: none; outline: 3px solid #fde047; }
+  .dc-result.flash-a, .dc-result.flash-b { animation: none; }
   .dc-row { animation: none; }
 }
 
@@ -256,7 +247,7 @@
   .dc-h1 { font-size: 2.6rem; }
   .dc-h2 { font-size: 1.9rem; }
   .dc-sec { padding: 64px 16px; }
-  .dc-panel { padding: 24px 16px; border-radius: 24px; }
+  .dc-panel { padding: 18px 16px; border-radius: 18px; }
   .dc-tile { padding: 12px 14px; }
   .dc-tile b { font-size: 1.25rem; }
   .dc-col-heads { display: none !important; }
@@ -267,7 +258,6 @@
   .dc-row { padding: 10px; }
   .dc-row-grid .dc-full { grid-column: 1 / -1; }
   .dc-row-grid .dc-hide-sm { display: none !important; }
-  .dc-result { padding: 14px 14px; }
   .dc-res-big { font-size: 2.1rem; }
   .dc-chip { padding: 0 8px; }
   .dc-chip b { font-size: 0.9rem; }

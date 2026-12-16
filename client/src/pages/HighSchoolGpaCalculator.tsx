@@ -89,14 +89,14 @@ export default function HighSchoolGpaCalculator() {
   return (
     <div className="dc-page">
       <style>{`
-        .hs-years { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
-        .hs-year { padding: 0 12px; border-left: 1px solid rgba(255,255,255,0.08); }
+        .hs-years { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; padding-top: 12px; border-top: 1px solid #eeeeec; }
+        .hs-year { padding: 0 12px; border-left: 1px solid #eeeeec; }
         .hs-year:first-child { padding-left: 0; border-left: none; }
         .hs-year b { display: block; font-size: 0.98rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-        .hs-year span { display: block; margin-top: 2px; font-size: 0.64rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.05em; }
+        .hs-year span { display: block; margin-top: 2px; font-size: 0.64rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
         .hs-year.off { opacity: 0.4; }
         .hs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .hs-incl { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 16px; font-size: 0.82rem; font-weight: 700; }
+        .hs-incl { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 16px; font-size: 0.8rem; font-weight: 600; color: #374151; }
         .hs-incl label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
         .hs-incl input { width: 16px; height: 16px; accent-color: #111; }
         @media (max-width: 720px) { .hs-year { padding: 0 8px; } .hs-year span { font-size: 0.58rem; } }

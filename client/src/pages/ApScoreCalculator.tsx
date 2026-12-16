@@ -68,15 +68,15 @@ export default function ApScoreCalculator() {
   return (
     <div className="dc-page">
       <style>{`
-        .ap-sec-label { font-size: 0.9rem; font-weight: 700; color: #fff; }
-        .ap-sec-label small { display: block; font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.7); margin-top: 2px; }
-        .ap-weight { font-size: 0.85rem; font-weight: 800; color: #fff; text-align: center; }
+        .ap-sec-label { font-size: 0.88rem; font-weight: 600; color: #111; }
+        .ap-sec-label small { display: block; font-size: 0.72rem; font-weight: 500; color: #6b7280; margin-top: 2px; }
+        .ap-weight { font-size: 0.82rem; font-weight: 700; color: #374151; text-align: center; }
         .ap-score { font-size: 2.8rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; margin: 0; }
         .ap-scale { position: relative; height: 6px; border-radius: 100px; margin-top: 16px;
           background: linear-gradient(90deg, #ef4444 0%, #f59e0b 35%, #fde047 55%, #4ade80 75%, #22d3ee 100%); }
-        .ap-tick { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; background: #111318; }
-        .ap-tick span { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 0.62rem; font-weight: 700; color: rgba(255,255,255,0.5); white-space: nowrap; }
-        .ap-pin { position: absolute; top: -5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; border: 3px solid #111318; box-shadow: 0 0 0 1px rgba(255,255,255,0.5); transition: left 0.6s cubic-bezier(0.4,0,0.2,1); }
+        .ap-tick { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; background: #fff; }
+        .ap-tick span { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 0.62rem; font-weight: 700; color: #6b7280; white-space: nowrap; }
+        .ap-pin { position: absolute; top: -5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; border: 3px solid #111; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: left 0.6s cubic-bezier(0.4,0,0.2,1); }
         .ap-subject { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #666; margin: 0 0 6px; }
         @media (max-width: 720px) { .ap-score { font-size: 2.3rem; } }
       `}</style>
@@ -139,7 +139,7 @@ export default function ApScoreCalculator() {
                     placeholder="0" value={earned[i] ?? ""} onChange={e => setEarned(a => setAt(a, i, e.target.value))}
                     aria-label={`${s.label} points earned`} />
                   {s.kind === "mcq" ? (
-                    <input className="dc-input" value={s.max} readOnly aria-label={`${s.label} total questions`} style={{ background: "rgba(255,255,255,0.75)" }} />
+                    <input className="dc-input" value={s.max} readOnly aria-label={`${s.label} total questions`} style={{ background: "#f3f4f6", color: "#6b7280" }} />
                   ) : (
                     <input type="number" inputMode="decimal" min="1" step="1" className="dc-input" placeholder={String(s.max)}
                       value={maxes[i] ?? ""} onChange={e => setMaxes(a => setAt(a, i, e.target.value))}

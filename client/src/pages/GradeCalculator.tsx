@@ -212,7 +212,7 @@ export default function GradeCalculator() {
           <button className="dc-btn" onClick={handleCalculate} disabled={isCalculating}>
             {isCalculating
               ? <><span className="dc-spin"><Loader2 style={{ width: 18, height: 18 }} /></span>Calculating…</>
-              : <><Calculator style={{ width: 18, height: 18 }} />Calculate My Grade</>}
+              : <><Calculator style={{ width: 18, height: 18 }} />Calculate my grade</>}
           </button>
 
           {result && (

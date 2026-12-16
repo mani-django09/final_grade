@@ -87,8 +87,8 @@ export default function CumulativeGpaCalculator() {
   return (
     <div className="dc-page">
       <style>{`
-        .cg-plan { margin-top: 18px; padding: 18px; border-radius: 16px; background: rgba(255,255,255,0.14); }
-        .cg-plan h3 { margin: 0 0 12px; font-size: 1rem; font-weight: 800; }
+        .cg-plan { margin-top: 18px; padding: 16px; border-radius: 12px; background: #fafaf9; border: 1px solid #eeeeec; }
+        .cg-plan h3 { margin: 0 0 12px; font-size: 0.95rem; font-weight: 700; color: #111; }
         .cg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
         .cg-grid label { display: block; margin-bottom: 6px; }
       `}</style>

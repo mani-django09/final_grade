@@ -90,8 +90,8 @@ export default function WeightedGpaCalculator() {
   return (
     <div className="dc-page">
       <style>{`
-        .wg-pts { display: inline-block; text-align: center; border-radius: 10px; padding: 9px 0; font-size: 0.85rem; font-weight: 800; color: #111; background: #fde047; font-variant-numeric: tabular-nums; }
-        .wg-pts.empty { color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.12); font-weight: 600; }
+        .wg-pts { display: inline-block; text-align: center; border-radius: 10px; padding: 9px 0; font-size: 0.82rem; font-weight: 700; color: #713f12; background: #fef9c3; font-variant-numeric: tabular-nums; }
+        .wg-pts.empty { color: #9ca3af; background: #f3f4f6; font-weight: 600; }
         .wg-set { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin-bottom: 20px; align-items: end; }
         .wg-set label { display: block; margin-bottom: 6px; }
         @media (max-width: 720px) { .wg-pts { display: none !important; } .wg-set { grid-template-columns: 1fr 1fr; } .wg-set > :first-child { grid-column: 1 / -1; } }
