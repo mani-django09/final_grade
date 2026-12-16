@@ -18,7 +18,12 @@ process.chdir(root);
 
 const dryRun = process.argv.includes("--dry-run");
 if (fs.existsSync(".env.deploy")) process.loadEnvFile(".env.deploy");
-const { DEPLOY_HOST, DEPLOY_KEY, DEPLOY_PATH, DEPLOY_SERVICE, DEPLOY_PORT } = process.env;
+const { DEPLOY_HOST, DEPLOY_KEY, DEPLOY_PATH, DEPLOY_SERVICE, DEPLOY_PORT, ADMIN_PASSWORD } = process.env;
+// systemd treats % and \ specially, and quotes would end the value early.
+if (ADMIN_PASSWORD && (/[%\\"'\n]/.test(ADMIN_PASSWORD) || ADMIN_PASSWORD.length < 6)) {
+  console.error("ADMIN_PASSWORD in .env.deploy must be 6+ characters with no % \\ \" ' characters.");
+  process.exit(1);
+}
 if (!dryRun && !(DEPLOY_HOST && DEPLOY_PATH && DEPLOY_SERVICE && DEPLOY_PORT)) {
   console.error("Missing settings. Copy .env.deploy.example to .env.deploy and fill it in.");
   process.exit(1);
@@ -40,6 +45,26 @@ if (dryRun) {
   process.exit(0);
 }
 
+// Puts ADMIN_PASSWORD from .env.deploy into a systemd drop-in for the
+// service, so the /admin dashboard unlocks. Sent base64-encoded so no shell
+// quoting can break it; the file is only rewritten when the value changes.
+function adminPasswordStep() {
+  if (!ADMIN_PASSWORD) return "";
+  const b64 = Buffer.from(ADMIN_PASSWORD).toString("base64");
+  const conf = `/etc/systemd/system/${DEPLOY_SERVICE}.service.d/admin.conf`;
+  return `
+pw=$(printf %s '${b64}' | base64 -d)
+mkdir -p '${conf.replace(/\/admin\.conf$/, "")}'
+new=$(printf '[Service]\\nEnvironment="ADMIN_PASSWORD=%s"' "$pw")
+if [ ! -f '${conf}' ] || [ "$(cat '${conf}')" != "$new" ]; then
+  printf '%s\\n' "$new" > '${conf}'
+  chmod 600 '${conf}'
+  systemctl daemon-reload
+  echo "Admin password set on the server."
+fi
+unset pw new`;
+}
+
 // Runs on the server with the new dist/ as a tar stream on stdin. Files are
 // copied over the old ones, so earlier hashed assets stay available to
 // visitors who already have a page open. node_modules is not touched.
@@ -53,6 +78,7 @@ tar -czf "$backup" dist
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 tar -C "$stage" -xf -
+${adminPasswordStep()}
 healthy() {
   systemctl restart '${DEPLOY_SERVICE}' &&
   curl -fsS --retry 15 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:${DEPLOY_PORT}/

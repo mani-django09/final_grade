@@ -36,12 +36,28 @@ function knownRoutes() {
   return [...block.matchAll(/"(\/[^"]*)"/g)].map(match => match[1]);
 }
 
+// The admin dashboard gets the bare app shell: no tag manager, ads or
+// structured data, and kept out of search results.
+function adminShell(html) {
+  return html
+    .replace(/<!-- Google Tag Manager -->[\s\S]*?<\/script>\s*<script[^>]*googletagmanager[^>]*><\/script>/, "")
+    .replace(/<!-- Google AdSense -->[\s\S]*?<\/script>/, "")
+    .replace(/<noscript><iframe[^>]*googletagmanager[\s\S]*?<\/noscript>/, "")
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")
+    .replace(/<meta name="(description|keywords)"[^>]*>/g, "")
+    .replace(/<link rel="canonical"[^>]*>/, "")
+    .replace(/<meta (property|name)="(og|twitter):[^>]*>/g, "")
+    .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, nofollow" />')
+    .replace(/<title>[\s\S]*?<\/title>/, "<title>Admin · Final Grade Calculators</title>");
+}
+
 export async function prerender() {
   const chrome = CHROME_PATHS.find(p => p && fs.existsSync(p));
   if (!chrome) throw new Error("Chrome not found. Set CHROME_PATH.");
 
   // Read once, before any snapshot overwrites index.html.
   const shell = fs.readFileSync(path.join(dist, "index.html"));
+  fs.writeFileSync(path.join(dist, "admin.html"), adminShell(shell.toString("utf-8")));
   const server = http.createServer((req, res) => {
     const file = path.join(dist, req.url.split("?")[0]);
     const type = TYPES[path.extname(file)];

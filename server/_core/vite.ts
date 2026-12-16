@@ -131,6 +131,15 @@ export function serveStatic(app: Express) {
   // other page's content under a 404 status.
   const notFoundHtml = routeHtml.get("/404")!;
 
+  // The admin dashboard: a bare shell (see adminShell in scripts/prerender.mjs),
+  // never prerendered and never indexed.
+  const adminFile = path.resolve(distPath, "admin.html");
+  const adminHtml = fs.existsSync(adminFile) ? fs.readFileSync(adminFile, "utf-8") : genericShell;
+  app.get(["/admin", "/admin/*"], (_req, res) => {
+    res.set({ "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" });
+    res.status(200).type("html").send(adminHtml);
+  });
+
   app.use("*", (req, res) => {
     // Express resolves req.path relative to where a route is mounted, and a
     // "*" mount consumes the whole URL — so req.path here is always "/",

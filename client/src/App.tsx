@@ -13,6 +13,7 @@ import WeightedGpaCalculator from "./pages/WeightedGpaCalculator";
 import CumulativeGpaCalculator from "./pages/CumulativeGpaCalculator";
 import ApScoreCalculator from "./pages/ApScoreCalculator";
 import SatScoreCalculator from "./pages/SatScoreCalculator";
+import { startTracking, trackPageview } from "./lib/tracker";
 
 // These four are rarely a visitor's entry point and rarely reached from a
 // calculator page, unlike the three calculators above (people bounce between
@@ -24,12 +25,16 @@ const Contact = lazy(() => import("./pages/Contact"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+// Owner-only analytics dashboard: its own chunk, never loaded by visitors.
+const Admin = lazy(() => import("./pages/admin/Admin"));
 
 function Router() {
   // Client-side navigation keeps the old scroll position; start each page at the top.
   const [location] = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    startTracking();
+    trackPageview(location);
   }, [location]);
 
   // make sure to consider if you need authentication for certain routes
@@ -50,6 +55,7 @@ function Router() {
         <Route path={"/privacy"} component={Privacy} />
         <Route path={"/terms"} component={Terms} />
         <Route path={"/404"} component={NotFound} />
+        <Route path={"/admin"} component={Admin} />
         {/* Final fallback route */}
         <Route component={NotFound} />
       </Switch>
