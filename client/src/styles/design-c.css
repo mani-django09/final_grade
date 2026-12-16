@@ -136,36 +136,44 @@
 .dc-btn:disabled { opacity: 0.7; cursor: wait; }
 
 /* ── Result card ────────────────────────────────── */
+/* One compact layout for every calculator: headline number + badge,
+   a thin progress bar, then a hairline-divided row of supporting stats. */
 .dc-result {
-  margin-top: 18px; background: #111; color: #fff; border-radius: 20px;
-  padding: 22px 24px; scroll-margin: 90px;
+  margin-top: 16px; background: #111318; color: #fff; border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 16px 18px; scroll-margin: 90px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
 }
 .dc-result.flash-a, .dc-result.flash-b { animation: dcFlash 0.9s ease-out; }
 @keyframes dcFlash {
   0%   { box-shadow: 0 0 0 0 rgba(253,224,71,0.9); transform: scale(0.985); }
-  30%  { box-shadow: 0 0 0 6px rgba(253,224,71,0.55); transform: scale(1.01); }
+  30%  { box-shadow: 0 0 0 5px rgba(253,224,71,0.5); transform: scale(1.005); }
   100% { box-shadow: 0 0 0 0 rgba(253,224,71,0); transform: scale(1); }
 }
-.dc-res-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.dc-res-label { color: rgba(255,255,255,0.55); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 4px; }
-.dc-res-big { font-size: 3.4rem; font-weight: 900; letter-spacing: -0.05em; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
-.dc-res-big small { font-size: 1.2rem; color: rgba(255,255,255,0.45); margin-left: 2px; }
+.dc-res-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dc-res-label { color: rgba(255,255,255,0.5); font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 6px; }
+.dc-res-big { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
+.dc-res-big small { font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.4); margin-left: 3px; letter-spacing: 0; }
 .dc-letter {
-  display: inline-flex; align-items: baseline; gap: 8px; border-radius: 14px;
-  padding: 10px 16px; background: #fde047; color: #111;
+  display: inline-flex; align-items: baseline; gap: 6px; border-radius: 10px;
+  padding: 6px 12px; background: #fde047; color: #111;
 }
-.dc-letter b { font-size: 1.9rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
-.dc-letter span { font-size: 0.8rem; font-weight: 700; }
-.dc-track { height: 8px; background: rgba(255,255,255,0.12); border-radius: 100px; overflow: hidden; margin-top: 18px; }
+.dc-letter b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.dc-letter span { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; }
+.dc-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; margin-top: 14px; }
 .dc-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, #818cf8, #22d3ee); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
-.dc-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-.dc-chip { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; }
-.dc-chip b { display: block; font-size: 1.05rem; font-weight: 800; }
-.dc-chip span { font-size: 0.68rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.04em; }
-.dc-res-note { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin: 12px 0 0; line-height: 1.5; }
+.dc-chips {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+}
+.dc-chip { padding: 0 12px; border-left: 1px solid rgba(255,255,255,0.08); min-width: 0; }
+.dc-chip:first-child { padding-left: 0; border-left: none; }
+.dc-chip b { display: block; font-size: 0.98rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-chip span { display: block; margin-top: 2px; font-size: 0.64rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.05em; }
+.dc-res-note { font-size: 0.76rem; color: rgba(255,255,255,0.55); margin: 10px 0 0; line-height: 1.5; }
 .dc-empty {
-  margin-top: 18px; padding: 22px; text-align: center; border-radius: 18px;
-  border: 1.5px dashed rgba(255,255,255,0.5); color: rgba(255,255,255,0.9); font-size: 0.9rem;
+  margin-top: 16px; padding: 14px 16px; text-align: center; border-radius: 14px;
+  border: 1px dashed rgba(255,255,255,0.45); color: rgba(255,255,255,0.85); font-size: 0.85rem;
 }
 .dc-micro { color: #666; font-size: 0.75rem; text-align: center; margin-top: 18px; }
 
@@ -259,8 +267,9 @@
   .dc-row { padding: 10px; }
   .dc-row-grid .dc-full { grid-column: 1 / -1; }
   .dc-row-grid .dc-hide-sm { display: none !important; }
-  .dc-res-big { font-size: 2.6rem; }
-  .dc-chips { grid-template-columns: 1fr 1fr 1fr; }
-  .dc-chip { padding: 8px; }
-  .dc-chip b { font-size: 0.92rem; }
+  .dc-result { padding: 14px 14px; }
+  .dc-res-big { font-size: 2.1rem; }
+  .dc-chip { padding: 0 8px; }
+  .dc-chip b { font-size: 0.9rem; }
+  .dc-chip span { font-size: 0.6rem; }
 }

@@ -113,7 +113,7 @@ export default function GpaCalculator() {
         .cum-toggle input { width: 18px; height: 18px; accent-color: #111; cursor: pointer; }
         .cum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
         .cum-banner {
-          margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fde047; color: #111;
+          margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(253,224,71,0.12); border: 1px solid rgba(253,224,71,0.35); color: #fde047;
           display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
         }
         .cum-banner small { display: block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
@@ -294,7 +294,7 @@ export default function GpaCalculator() {
                 <div className="cum-banner">
                   <div>
                     <small>New cumulative GPA</small>
-                    <b style={{ fontSize: "1.8rem", fontWeight: 900, lineHeight: 1 }}>{animatedCumulative.toFixed(2)}</b>
+                    <b style={{ fontSize: "1.4rem", fontWeight: 800, lineHeight: 1 }}>{animatedCumulative.toFixed(2)}</b>
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <small>Across</small>

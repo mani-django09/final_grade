@@ -61,7 +61,7 @@ export default function CumulativeGpaCalculator() {
   const [remaining, setRemaining] = useState("");
 
   const parsed = terms.map(t => ({ gpa: num(t.gpa), credits: num(t.credits) || 0 }));
-  const result = combineTermGpas(parsed.filter(t => !Number.isNaN(t.gpa)));
+  const result = combineTermGpas(parsed.filter(t => !Number.isNaN(t.gpa) && t.gpa <= 5));
   const hasResult = result.countedTerms > 0;
 
   const needed = hasResult && num(target) > 0 && num(remaining) > 0

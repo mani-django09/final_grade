@@ -78,9 +78,9 @@ export default function SatScoreCalculator() {
         .sat-sec-score { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; }
         .sat-sec-score b { display: block; font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
         .sat-sec-score span { font-size: 0.68rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.04em; }
-        .sat-total { font-size: 4.2rem; font-weight: 900; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-        .sat-total small { font-size: 1.1rem; color: rgba(255,255,255,0.45); margin-left: 4px; letter-spacing: 0; }
-        @media (max-width: 720px) { .sat-grid { grid-template-columns: 1fr; } .sat-total { font-size: 3.2rem; } }
+        .sat-total { font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; margin: 0; font-variant-numeric: tabular-nums; }
+        .sat-total small { font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.4); margin-left: 4px; letter-spacing: 0; }
+        @media (max-width: 720px) { .sat-grid { grid-template-columns: 1fr; } .sat-total { font-size: 2.1rem; } }
       `}</style>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
@@ -166,7 +166,7 @@ export default function SatScoreCalculator() {
                   <p className="sat-total">{Math.round(animTotal)}<small>/ 1600</small></p>
                 </div>
                 <div className="dc-letter" style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
-                  <b style={{ fontSize: "1.2rem" }}>{total.low}–{total.high}</b>
+                  <b style={{ fontSize: "1rem" }}>{total.low}–{total.high}</b>
                   <span>likely range</span>
                 </div>
               </div>

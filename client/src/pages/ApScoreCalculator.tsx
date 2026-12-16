@@ -71,14 +71,14 @@ export default function ApScoreCalculator() {
         .ap-sec-label { font-size: 0.9rem; font-weight: 700; color: #fff; }
         .ap-sec-label small { display: block; font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.7); margin-top: 2px; }
         .ap-weight { font-size: 0.85rem; font-weight: 800; color: #fff; text-align: center; }
-        .ap-score { font-size: 4.4rem; font-weight: 900; line-height: 1; letter-spacing: -0.05em; }
-        .ap-scale { position: relative; height: 10px; border-radius: 100px; margin-top: 22px;
+        .ap-score { font-size: 2.8rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; margin: 0; }
+        .ap-scale { position: relative; height: 6px; border-radius: 100px; margin-top: 16px;
           background: linear-gradient(90deg, #ef4444 0%, #f59e0b 35%, #fde047 55%, #4ade80 75%, #22d3ee 100%); }
-        .ap-tick { position: absolute; top: -4px; width: 2px; height: 18px; background: #111; outline: 1px solid rgba(255,255,255,0.6); }
-        .ap-tick span { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 0.68rem; font-weight: 800; color: rgba(255,255,255,0.75); white-space: nowrap; }
-        .ap-pin { position: absolute; top: -7px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: #fff; border: 3px solid #111; transition: left 0.6s cubic-bezier(0.4,0,0.2,1); }
+        .ap-tick { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; background: #111318; }
+        .ap-tick span { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 0.62rem; font-weight: 700; color: rgba(255,255,255,0.5); white-space: nowrap; }
+        .ap-pin { position: absolute; top: -5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; border: 3px solid #111318; box-shadow: 0 0 0 1px rgba(255,255,255,0.5); transition: left 0.6s cubic-bezier(0.4,0,0.2,1); }
         .ap-subject { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #666; margin: 0 0 6px; }
-        @media (max-width: 720px) { .ap-score { font-size: 3.4rem; } }
+        @media (max-width: 720px) { .ap-score { font-size: 2.3rem; } }
       `}</style>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
@@ -163,11 +163,11 @@ export default function ApScoreCalculator() {
                   <p className="ap-score">{result.score}</p>
                 </div>
                 <div className="dc-letter" style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
-                  <b style={{ fontSize: "1.1rem" }}>{AP_SCORE_MEANING[result.score]}</b>
+                  <b style={{ fontSize: "0.95rem" }}>{AP_SCORE_MEANING[result.score]}</b>
                   <span>Composite {result.composite.toFixed(1)} / 100</span>
                 </div>
               </div>
-              <div className="ap-scale" style={{ marginBottom: 30 }}>
+              <div className="ap-scale" style={{ marginBottom: 22 }}>
                 {[[c2, "2"], [c3, "3"], [c4, "4"], [c5, "5"]].map(([c, l]) => (
                   <div key={l} className="ap-tick" style={{ left: `${c}%` }}><span>{l}</span></div>
                 ))}

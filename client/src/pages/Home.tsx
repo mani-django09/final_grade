@@ -20,38 +20,6 @@ import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
 
 
 /* ── Score ring ───────────────────────────────────────────────── */
-function ScoreRing({ score, show }: { score: number; show: boolean }) {
-  const r = 50; const stroke = 8; const nr = r - stroke;
-  const circ = 2 * Math.PI * nr;
-  const clamped = Math.min(Math.max(score, 0), 100);
-  const offset = circ - (show ? clamped / 100 : 0) * circ;
-  const color = clamped <= 60 ? "#34d399" : clamped <= 75 ? "#4ade80" : clamped <= 85 ? "#fbbf24" : clamped <= 95 ? "#fb923c" : "#f87171";
-  const glow = clamped <= 60 ? "0 0 24px rgba(52,211,153,0.5)" : clamped <= 75 ? "0 0 24px rgba(74,222,128,0.5)" : clamped <= 85 ? "0 0 24px rgba(251,191,36,0.5)" : clamped <= 95 ? "0 0 24px rgba(251,146,60,0.5)" : "0 0 24px rgba(248,113,113,0.5)";
-  return (
-    <div style={{ position: "relative", width: r * 2, height: r * 2, flexShrink: 0, filter: show ? glow : "none", transition: "filter 1s" }}>
-      <svg width={r * 2} height={r * 2} viewBox={`0 0 ${r * 2} ${r * 2}`}>
-        <defs>
-          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={color} />
-            <stop offset="100%" stopColor={color} stopOpacity="0.6" />
-          </linearGradient>
-        </defs>
-        <circle cx={r} cy={r} r={nr} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} />
-        <circle cx={r} cy={r} r={nr} fill="none" stroke="url(#ringGrad)" strokeWidth={stroke} strokeLinecap="round"
-          strokeDasharray={`${circ} ${circ}`} strokeDashoffset={offset}
-          transform={`rotate(-90 ${r} ${r})`}
-          style={{ transition: "stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1)" }} />
-      </svg>
-      <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-        <span style={{ color: "white", fontWeight: 900, fontSize: "1.35rem", lineHeight: 1, letterSpacing: "-0.03em" }}>
-          {!Number.isFinite(score) ? "—" : score < 0 ? 0 : Math.round(score)}
-          {Number.isFinite(score) && <span style={{ color: "rgba(255,255,255,0.45)", fontWeight: 600, fontSize: "0.7rem" }}>%</span>}
-        </span>
-      </div>
-    </div>
-  );
-}
-
 const faqData = [
   { question: "Where's the final exam weight listed in my syllabus?", answer: `Check the first few pages of your syllabus under "Grading Policy" or "Course Assessment." Your instructor lists the percentage each component counts toward your grade. If it's not there, check Canvas or Blackboard — or just email your professor.` },
   { question: "What if the calculator tells me I need 110%?", answer: "That means hitting your goal with just the final isn't possible. Check if your professor offers extra credit — many do near the end of term. You could also ask about grade adjustments or incomplete options. Often, dropping your target by 3–5 points makes it achievable." },
@@ -98,7 +66,6 @@ export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const [ringShow, setRingShow] = useState(false);
   const [isCalculating, setIsCalculating] = useState(false);
   /** Values the visible result was computed from — frozen until the next calculate. */
   const [resultInputs, setResultInputs] = useState({ current: initial.current, weight: initial.weight, goal: initial.goal });
@@ -127,7 +94,6 @@ export default function Home() {
     setShowResult(true);
     setCalcCount(c => c + 1);
     setTimeout(() => {
-      setRingShow(true);
       resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }, 60);
   };
@@ -136,8 +102,6 @@ export default function Home() {
   useEffect(() => {
     if (!initial.shared) return;
     setShowResult(true);
-    const t = setTimeout(() => setRingShow(true), 80);
-    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -810,33 +774,66 @@ export default function Home() {
         }
         .c-micro { color: rgba(255,255,255,0.75); font-size: 0.75rem; text-align: center; margin-top: 16px; }
 
-        /* ── Compact result ── */
-        .c-panel .result-panel { margin-top: 16px; border-radius: 18px; scroll-margin: 90px; }
-        .res-top { display: flex; align-items: center; gap: 16px; }
+        /* ── Compact result — same layout as the other calculators ── */
+        .c-panel .result-panel {
+          margin-top: 16px; border-radius: 16px; scroll-margin: 90px;
+          background: #111318; border: 1px solid rgba(255,255,255,0.08);
+          box-shadow: 0 8px 24px rgba(0,0,0,0.18); backdrop-filter: none;
+          padding: 16px 18px;
+        }
+        .c-panel .result-panel::before { display: none; }
+        .res-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .res-label {
-          color: rgba(255,255,255,0.5); font-size: 0.7rem; font-weight: 700;
-          text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 2px;
+          color: rgba(255,255,255,0.5); font-size: 0.66rem; font-weight: 700;
+          text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 6px;
         }
         .res-big {
-          color: #fff; font-weight: 900; font-size: 2.4rem; line-height: 1;
-          letter-spacing: -0.04em; margin: 0 0 8px; font-variant-numeric: tabular-nums;
+          color: #fff; font-weight: 800; font-size: 2.5rem; line-height: 1;
+          letter-spacing: -0.04em; margin: 0; font-variant-numeric: tabular-nums;
         }
-        .res-big span { font-size: 1.1rem; color: rgba(255,255,255,0.45); font-weight: 700; margin-left: 2px; }
+        .res-big span { font-size: 0.95rem; color: rgba(255,255,255,0.4); font-weight: 600; margin-left: 3px; letter-spacing: 0; }
         .res-badge {
-          display: inline-flex; align-items: center; gap: 5px; border-radius: 100px;
-          padding: 3px 10px; font-size: 0.74rem; font-weight: 700;
+          display: inline-flex; align-items: center; gap: 5px; border-radius: 10px;
+          padding: 6px 10px; font-size: 0.74rem; font-weight: 700;
         }
+        .res-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; margin-top: 14px; }
+        .res-fill { height: 100%; border-radius: 100px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
         .res-summary {
           display: flex; gap: 8px; align-items: flex-start;
-          font-size: 0.83rem; line-height: 1.5; margin: 12px 0 0;
+          font-size: 0.8rem; line-height: 1.5; margin: 10px 0 0;
         }
-        .res-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-        .res-chips .stat-chip { padding: 9px 10px; text-align: left; }
-        .res-chips .stat-chip b { display: block; color: #fff; font-size: 1.05rem; font-weight: 800; }
-        .res-chips .stat-chip span { color: rgba(255,255,255,0.45); font-size: 0.68rem; }
-        .c-panel .whatif { margin-top: 12px; padding: 12px 14px; }
-        .c-panel .action-row { margin-top: 10px; }
-        .c-panel .share-btn { height: 40px; }
+        .res-chips {
+          display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 12px;
+          padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .res-chips .stat-chip {
+          padding: 0 12px; text-align: left; background: none; border: none; border-radius: 0;
+          border-left: 1px solid rgba(255,255,255,0.08); backdrop-filter: none;
+        }
+        .res-chips .stat-chip:first-child { padding-left: 0; border-left: none; }
+        .res-chips .stat-chip b { display: block; color: #fff; font-size: 0.98rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .res-chips .stat-chip span { display: block; margin-top: 2px; color: rgba(255,255,255,0.45); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .c-panel .whatif {
+          margin-top: 12px; padding: 12px 0 0; background: none; border: none; border-radius: 0;
+          border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .c-panel .whatif-head { margin-bottom: 10px; }
+        .c-panel .whatif-title { font-size: 0.66rem; letter-spacing: 0.08em; font-weight: 700; color: rgba(255,255,255,0.5); }
+        .c-panel .whatif-score { font-size: 0.95rem; }
+        .c-panel .whatif-range { margin-bottom: 12px; }
+        .c-panel .whatif-out-label { font-size: 0.64rem; letter-spacing: 0.06em; color: rgba(255,255,255,0.45); }
+        .c-panel .whatif-out-value { font-size: 1.35rem; }
+        .c-panel .whatif-verdict { padding: 4px 10px; font-size: 0.74rem; }
+        .c-panel .action-row { margin-top: 12px; gap: 6px; }
+        .c-panel .share-btn {
+          height: 36px; font-size: 0.8rem; border-radius: 10px;
+          background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); backdrop-filter: none;
+        }
+        .c-panel .share-btn:hover { background: rgba(255,255,255,0.12); }
+        @media (max-width: 640px) {
+          .c-panel .result-panel { padding: 14px; }
+          .res-big { font-size: 2.1rem; }
+        }
 
         /* Unmissable confirm-flash on every calculate — yellow to match the headline highlight. */
         .c-panel .result-panel.flash-a, .c-panel .result-panel.flash-b { animation: cFlash 0.9s ease-out; }
@@ -935,7 +932,7 @@ export default function Home() {
 
             {/* Result */}
             {showResult && (
-              <div ref={resultRef} className={`result-panel ${flash}`} style={{ padding: "18px 18px 16px" }}>
+              <div ref={resultRef} className={`result-panel ${flash}`}>
                 {(() => {
                   // A final worth 0% can't move the grade: it's either already secured or out of reach.
                   const req = resultInputs.weight === 0
@@ -957,16 +954,18 @@ export default function Home() {
                   return (
                     <>
                       <div className="res-top">
-                        <ScoreRing score={req} show={ringShow} />
-                        <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ minWidth: 0 }}>
                           <p className="res-label">You need on the final</p>
                           <p className="res-big">
                             {shown}{Number.isFinite(req) && <span>%</span>}
                           </p>
-                          <span className="res-badge" style={{ background: d.bg, border: `1px solid ${d.border}`, color: d.color }}>
-                            {d.emoji} {d.label}
-                          </span>
                         </div>
+                        <span className="res-badge" style={{ background: d.bg, border: `1px solid ${d.border}`, color: d.color }}>
+                          {d.emoji} {d.label}
+                        </span>
+                      </div>
+                      <div className="res-track">
+                        <div className="res-fill" style={{ width: `${Math.min(Math.max(req, 0), 100)}%`, background: d.color }} />
                       </div>
                       <p className="res-summary" style={{ color: req > 100 ? "#fca5a5" : "rgba(255,255,255,0.75)" }}>
                         {req > 100 ? <AlertCircle style={{ width: 14, height: 14, flexShrink: 0, marginTop: 2 }} /> : <CheckCircle2 style={{ width: 14, height: 14, flexShrink: 0, marginTop: 2, color: "#6ee7b7" }} />}

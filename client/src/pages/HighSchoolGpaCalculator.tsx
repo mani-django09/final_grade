@@ -89,16 +89,17 @@ export default function HighSchoolGpaCalculator() {
   return (
     <div className="dc-page">
       <style>{`
-        .hs-years { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
-        .hs-year { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; }
-        .hs-year b { display: block; font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-        .hs-year span { font-size: 0.68rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.04em; }
+        .hs-years { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .hs-year { padding: 0 12px; border-left: 1px solid rgba(255,255,255,0.08); }
+        .hs-year:first-child { padding-left: 0; border-left: none; }
+        .hs-year b { display: block; font-size: 0.98rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .hs-year span { display: block; margin-top: 2px; font-size: 0.64rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.05em; }
         .hs-year.off { opacity: 0.4; }
         .hs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .hs-incl { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 16px; font-size: 0.82rem; font-weight: 700; }
         .hs-incl label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
         .hs-incl input { width: 16px; height: 16px; accent-color: #111; }
-        @media (max-width: 720px) { .hs-years { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 720px) { .hs-year { padding: 0 8px; } .hs-year span { font-size: 0.58rem; } }
       `}</style>
 
       <GpaSchema name="High School GPA Calculator" description="Calculate weighted and unweighted high school GPA across grades 9–12." path={PATH} faqs={faqs} />
