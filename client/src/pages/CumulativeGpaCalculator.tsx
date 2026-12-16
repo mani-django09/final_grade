@@ -65,7 +65,7 @@ export default function CumulativeGpaCalculator() {
   const hasResult = result.countedTerms > 0;
 
   const needed = hasResult && num(target) > 0 && num(remaining) > 0
-    ? gpaNeededForTarget(result.gpa, result.totalCredits, num(target), num(remaining))
+    ? gpaNeededForTarget(result.qualityPoints / result.totalCredits, result.totalCredits, num(target), num(remaining))
     : NaN;
 
   const anim = useCountUp(result.gpa);

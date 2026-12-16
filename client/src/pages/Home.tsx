@@ -44,8 +44,8 @@ function ScoreRing({ score, show }: { score: number; show: boolean }) {
       </svg>
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         <span style={{ color: "white", fontWeight: 900, fontSize: "1.35rem", lineHeight: 1, letterSpacing: "-0.03em" }}>
-          {score < 0 ? 0 : Math.round(score)}
-          <span style={{ color: "rgba(255,255,255,0.45)", fontWeight: 600, fontSize: "0.7rem" }}>%</span>
+          {!Number.isFinite(score) ? "—" : score < 0 ? 0 : Math.round(score)}
+          {Number.isFinite(score) && <span style={{ color: "rgba(255,255,255,0.45)", fontWeight: 600, fontSize: "0.7rem" }}>%</span>}
         </span>
       </div>
     </div>
@@ -116,7 +116,12 @@ export default function Home() {
   const handleCalculate = async () => {
     setIsCalculating(true);
     await new Promise(r => setTimeout(r, 250));
-    setResultInputs({ current: currentGrade, weight: finalExamWeight, goal: desiredGrade });
+    // The final's weight is a share of the course, so it only makes sense in 0–100.
+    setResultInputs({
+      current: Math.max(currentGrade, 0),
+      weight: Math.min(Math.max(finalExamWeight, 0), 100),
+      goal: Math.max(desiredGrade, 0),
+    });
     setWhatIfScore(null);
     setIsCalculating(false);
     setShowResult(true);
@@ -932,8 +937,11 @@ export default function Home() {
             {showResult && (
               <div ref={resultRef} className={`result-panel ${flash}`} style={{ padding: "18px 18px 16px" }}>
                 {(() => {
-                  const req = result.requiredGrade;
-                  const shown = req < 0 ? 0 : req > 100 ? Math.round(req * 100) / 100 : Number(animatedRequired.toFixed(2));
+                  // A final worth 0% can't move the grade: it's either already secured or out of reach.
+                  const req = resultInputs.weight === 0
+                    ? (resultInputs.current >= resultInputs.goal ? -1 : Infinity)
+                    : result.requiredGrade;
+                  const shown = !Number.isFinite(req) ? "—" : req < 0 ? 0 : req > 100 ? Math.round(req * 100) / 100 : Number(animatedRequired.toFixed(2));
                   const maxPossible = projectCourseGrade(resultInputs.current, resultInputs.weight, 100);
                   const floor = projectCourseGrade(resultInputs.current, resultInputs.weight, 0);
                   const d = req > 100
@@ -953,7 +961,7 @@ export default function Home() {
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <p className="res-label">You need on the final</p>
                           <p className="res-big">
-                            {shown}<span>%</span>
+                            {shown}{Number.isFinite(req) && <span>%</span>}
                           </p>
                           <span className="res-badge" style={{ background: d.bg, border: `1px solid ${d.border}`, color: d.color }}>
                             {d.emoji} {d.label}
