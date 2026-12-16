@@ -3,12 +3,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useSeo } from "@/hooks/useSeo";
 
-const LAST_UPDATED = "December 8, 2026";
+const LAST_UPDATED = "December 16, 2026";
 
 export default function Privacy() {
   useSeo({
     title: "Privacy Policy – FinalGradeCalculators.us",
-    description: "How FinalGradeCalculators.us handles your data. We use Google Analytics to measure site traffic. Every calculation runs in your browser and your inputs are never saved.",
+    description: "How FinalGradeCalculators.us handles your data. We use Google Analytics to measure traffic and Google AdSense to show ads. Every calculation runs in your browser and your inputs are never saved.",
     path: "/privacy",
   });
 
@@ -79,6 +79,7 @@ export default function Privacy() {
           <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0f172a", margin: "0 0 16px" }}>The short version</h2>
           {[
             "We use Google Analytics (which sets cookies) to understand how the site is used",
+            "Ads are served by Google AdSense, which uses cookies; you can opt out of personalized ads",
             "The numbers you type into the calculators are never sent to a server or stored",
             "Refresh the page and every input is gone, because none of it was ever saved",
             "No account, no sign-up, and we never ask for your name or email",
@@ -122,6 +123,19 @@ export default function Privacy() {
           </div>
 
           <div className="pv-section">
+            <h2>Advertising</h2>
+            <p>
+              This site shows ads served by Google AdSense, which keeps the calculators free. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.
+            </p>
+            <p>
+              Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the internet. You can opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>. You can also opt out of some third-party vendors' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">www.aboutads.info</a>.
+            </p>
+            <p>
+              Learn more in <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">how Google uses cookies in advertising</a>. The numbers you type into the calculators are never shared with advertisers.
+            </p>
+          </div>
+
+          <div className="pv-section">
             <h2><span className="pv-icon-box" style={{ background: "#dbeafe" }}><Lock style={{ width: 18, height: 18, color: "#2563eb" }} /></span>What your browser or host inevitably sees</h2>
             <p>
               Like any website, basic connection information (your IP address, browser type, and the page you requested) passes through our hosting provider's server logs as part of normal web traffic — this is standard for any site on the internet and isn't something we access, analyze, or store separately.
@@ -131,7 +145,7 @@ export default function Privacy() {
           <div className="pv-section">
             <h2>Children's privacy</h2>
             <p>
-              This site is built for students of any age. We don't ask anyone for personal information. The only data collected is the usage analytics described above.
+              This site is built for students of any age. We don't ask anyone for personal information. The only data collected is the analytics and advertising cookie data described above.
             </p>
           </div>
 

@@ -1,4 +1,4 @@
-import { Mail, Github, Twitter, Linkedin } from "lucide-react";
+import { Mail } from "lucide-react";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -58,33 +58,6 @@ export default function Footer() {
               </p>
               {/* Social Icons */}
               <div className="flex items-center gap-3">
-                <a 
-                  href="https://twitter.com" 
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="social-button flex items-center justify-center w-10 h-10 rounded-lg bg-gray-100 text-gray-600"
-                  aria-label="Follow us on Twitter"
-                >
-                  <Twitter className="w-4 h-4" />
-                </a>
-                <a 
-                  href="https://github.com" 
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="social-button flex items-center justify-center w-10 h-10 rounded-lg bg-gray-100 text-gray-600"
-                  aria-label="Check our GitHub"
-                >
-                  <Github className="w-4 h-4" />
-                </a>
-                <a 
-                  href="https://linkedin.com" 
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="social-button flex items-center justify-center w-10 h-10 rounded-lg bg-gray-100 text-gray-600"
-                  aria-label="Connect on LinkedIn"
-                >
-                  <Linkedin className="w-4 h-4" />
-                </a>
                 <a 
                   href="mailto:contact@finalgradecalculators.us" 
                   className="social-button flex items-center justify-center w-10 h-10 rounded-lg bg-gray-100 text-gray-600"

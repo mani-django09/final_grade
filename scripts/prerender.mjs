@@ -69,9 +69,9 @@ export async function prerender() {
           `--user-data-dir=${profile}`,
           "--window-size=1280,900",
           "--virtual-time-budget=10000",
-          // Keeps the build out of Analytics, and keeps scripts the Google tag
-          // injects out of the saved HTML.
-          "--host-resolver-rules=MAP *.googletagmanager.com 127.0.0.1:9, MAP *.google-analytics.com 127.0.0.1:9",
+          // Keeps the build out of Analytics and AdSense, and keeps scripts and
+          // ad markup those tags inject out of the saved HTML.
+          "--host-resolver-rules=MAP *.googletagmanager.com 127.0.0.1:9, MAP *.google-analytics.com 127.0.0.1:9, MAP *.googlesyndication.com 127.0.0.1:9, MAP *.doubleclick.net 127.0.0.1:9, MAP *.adtrafficquality.google 127.0.0.1:9",
           "--dump-dom",
           base + route,
         ],
