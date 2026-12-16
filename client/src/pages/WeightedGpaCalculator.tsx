@@ -85,7 +85,7 @@ export default function WeightedGpaCalculator() {
     setRows(rs => rs.map(r => (r.id === id ? { ...r, ...patch } : r)));
 
   const gridCols = "2fr 1fr 1.1fr 0.8fr 62px 38px";
-  const smCols = "1fr 1fr 1fr 30px";
+  const smCols = "0.9fr 1.35fr 0.75fr 30px";
 
   return (
     <div className="dc-page">
@@ -155,7 +155,7 @@ export default function WeightedGpaCalculator() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {rows.map((c, i) => (
               <div key={c.id} className="dc-row">
-                <div className="dc-row-grid" style={{ display: "grid", gridTemplateColumns: gridCols, gap: 10, alignItems: "center", ["--sm-cols" as string]: smCols }}>
+                <div className="dc-row-grid dc-tight" style={{ display: "grid", gridTemplateColumns: gridCols, gap: 10, alignItems: "center", ["--sm-cols" as string]: smCols }}>
                   <input type="text" className="dc-input dc-full" placeholder={`Class ${i + 1}`} value={c.name}
                     onChange={e => update(c.id, { name: e.target.value })} aria-label={`Class ${i + 1} name`} />
                   <select className="dc-select" value={c.grade} onChange={e => update(c.id, { grade: e.target.value })} aria-label={`Class ${i + 1} grade`}>
