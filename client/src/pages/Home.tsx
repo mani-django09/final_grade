@@ -187,13 +187,15 @@ export default function Home() {
     }
   };
 
+  // `color` is the bright accent used on the exported image card; `fg` and
+  // `tint` are the text and background for the badge on the white panel.
   const getDifficulty = (score: number) => {
-    if (score <= 60) return { label: "Easy Target", emoji: "🎯", bg: "rgba(52,211,153,0.18)", color: "#34d399", border: "rgba(52,211,153,0.35)" };
-    if (score <= 75) return { label: "Achievable", emoji: "💪", bg: "rgba(74,222,128,0.18)", color: "#4ade80", border: "rgba(74,222,128,0.35)" };
-    if (score <= 85) return { label: "Needs Work", emoji: "⚡", bg: "rgba(251,191,36,0.18)", color: "#fbbf24", border: "rgba(251,191,36,0.35)" };
-    if (score <= 95) return { label: "Difficult", emoji: "🔥", bg: "rgba(251,146,60,0.18)", color: "#fb923c", border: "rgba(251,146,60,0.35)" };
-    if (score <= 100) return { label: "Near Perfect", emoji: "🚀", bg: "rgba(248,113,113,0.18)", color: "#f87171", border: "rgba(248,113,113,0.35)" };
-    return { label: "Not Possible", emoji: "😅", bg: "rgba(148,163,184,0.18)", color: "#94a3b8", border: "rgba(148,163,184,0.35)" };
+    if (score <= 60) return { label: "Easy target", emoji: "🎯", color: "#34d399", fg: "#047857", tint: "#ecfdf5" };
+    if (score <= 75) return { label: "Achievable", emoji: "💪", color: "#4ade80", fg: "#15803d", tint: "#f0fdf4" };
+    if (score <= 85) return { label: "Needs work", emoji: "⚡", color: "#fbbf24", fg: "#a16207", tint: "#fefce8" };
+    if (score <= 95) return { label: "Difficult", emoji: "🔥", color: "#fb923c", fg: "#c2410c", tint: "#fff7ed" };
+    if (score <= 100) return { label: "Near perfect", emoji: "🚀", color: "#f87171", fg: "#b91c1c", tint: "#fef2f2" };
+    return { label: "Not possible", emoji: "😅", color: "#94a3b8", fg: "#475569", tint: "#f1f5f9" };
   };
 
   return (
@@ -857,6 +859,81 @@ export default function Home() {
           .c-tile { padding: 12px 14px; }
           .c-tile b { font-size: 1.3rem; }
         }
+
+        /* ══ Clean white calculator (sample 1) ══════════════════════ */
+        .glass-card.c-panel.c-clean {
+          background: #fff; border: 1px solid #e7e5e4; border-radius: 20px; padding: 24px;
+          box-shadow: 0 1px 2px rgba(17,17,17,0.04), 0 12px 32px -12px rgba(17,17,17,0.12);
+        }
+        .glass-card.c-panel.c-clean:hover { box-shadow: 0 1px 2px rgba(17,17,17,0.04), 0 16px 36px -12px rgba(17,17,17,0.16); }
+        .c-panel.c-clean::before { display: none; }
+        .c-clean .c-panel-title { color: #111; font-size: 1.05rem; font-weight: 700; margin: 0 0 16px; letter-spacing: -0.01em; }
+        .c-clean .input-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .c-clean .premium-label {
+          color: #6b7280; font-size: 0.72rem; font-weight: 600; text-transform: none;
+          letter-spacing: 0; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .c-clean .premium-input {
+          height: 46px; background: #f9fafb; color: #111; border: 1px solid #e5e7eb; border-radius: 10px;
+          font-size: 1.1rem; font-weight: 700; padding: 0 28px 0 12px; font-variant-numeric: tabular-nums;
+        }
+        .c-clean .premium-input:hover:not(:focus) { background: #fff; border-color: #d1d5db; }
+        .c-clean .premium-input:focus { background: #fff; border-color: #111; box-shadow: 0 0 0 3px rgba(17,17,17,0.08); }
+        .c-clean .input-suffix {
+          position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+          color: #9ca3af; font-weight: 600; font-size: 0.85rem; pointer-events: none;
+        }
+        .c-clean .input-help { color: #6b7280; font-size: 0.74rem; line-height: 1.45; margin: 8px 0 14px; }
+        .c-clean .calc-btn {
+          height: 46px; border-radius: 10px; font-size: 0.92rem; font-weight: 600; letter-spacing: 0;
+          background: #111; box-shadow: none;
+        }
+        .c-clean .calc-btn::before { display: none; }
+        .c-clean .calc-btn:hover:not(:disabled) { background: #000; box-shadow: none; transform: none; }
+
+        .c-panel.c-clean .result-panel {
+          margin-top: 18px; padding: 16px 0 0; background: none; border: none; border-radius: 0;
+          border-top: 1px solid #eeeeec; box-shadow: none; animation: none;
+        }
+        .c-panel.c-clean .result-panel.flash-a, .c-panel.c-clean .result-panel.flash-b { animation: cleanFlash 0.7s ease-out; }
+        @keyframes cleanFlash { 0% { background: #fefce8; } 100% { background: transparent; } }
+        .c-clean .res-label { color: #6b7280; }
+        .c-clean .res-big { color: #111; }
+        .c-clean .res-big span { color: #9ca3af; }
+        .c-clean .res-badge { border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; font-weight: 600; }
+        .c-clean .res-track { background: #f1f1ef; }
+        .c-clean .res-chips { border-top-color: #eeeeec; }
+        .c-clean .res-chips .stat-chip { border-left-color: #eeeeec; }
+        .c-clean .res-chips .stat-chip:hover { background: none; }
+        .c-clean .res-chips .stat-chip b { color: #111; }
+        .c-clean .res-chips .stat-chip span { color: #6b7280; }
+
+        .c-panel.c-clean .whatif { border-top-color: #eeeeec; }
+        .c-clean .whatif-title { color: #6b7280; }
+        .c-clean .whatif-score { color: #111; }
+        .c-clean .whatif-range {
+          background: linear-gradient(90deg, #111 0%, #111 var(--fill), #e5e7eb var(--fill), #e5e7eb 100%);
+        }
+        .c-clean .whatif-range::-webkit-slider-thumb { border-color: #111; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+        .c-clean .whatif-range::-moz-range-thumb { border-color: #111; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+        .c-clean .whatif-range:focus-visible { outline-color: #111; }
+        .c-clean .whatif-out-label { color: #6b7280; }
+        .c-clean .whatif-out-value { color: #111; }
+        .c-clean .whatif-letter { background: #f3f4f6; border-color: #e5e7eb; color: #374151; }
+        .c-clean .whatif-verdict.hit { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+        .c-clean .whatif-verdict.miss { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+
+        .c-panel.c-clean .share-btn { background: #fff; border: 1px solid #e5e7eb; color: #374151; }
+        .c-panel.c-clean .share-btn:hover { background: #f9fafb; border-color: #d1d5db; transform: none; }
+        .c-clean .share-url-field { background: #f9fafb; border: 1px solid #e5e7eb; color: #111; }
+        .c-clean .c-micro { color: #6b7280; margin-top: 14px; }
+
+        @media (max-width: 640px) {
+          .glass-card.c-panel.c-clean { padding: 18px 16px; border-radius: 18px; }
+          .c-clean .input-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+          .c-clean .premium-input { font-size: 1rem; padding: 0 22px 0 10px; }
+          .c-clean .input-suffix { right: 8px; }
+        }
       `}</style>
 
       {/* JSON-LD stays for crawler */}
@@ -893,15 +970,15 @@ export default function Home() {
           </div>
 
           {/* Right: calculator panel */}
-          <div className="glass-card c-panel">
+          <div className="glass-card c-panel c-clean">
             <h2 className="c-panel-title">Work out your score</h2>
 
             {/* Input grid */}
-            <div className="input-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14, marginBottom: 18 }}>
+            <div className="input-grid">
               {[
-                { id: "curr", label: "Current Grade", value: currentGrade, setter: setCurrentGrade, hint: "Your grade in the class right now" },
-                { id: "goal", label: "Target Grade", value: desiredGrade, setter: setDesiredGrade, hint: "The overall grade you want to finish with" },
-                { id: "weight", label: "Final Exam Weight", value: finalExamWeight, setter: setFinalExamWeight, hint: "How much the final counts — check your syllabus" },
+                { id: "curr", label: "Current grade", value: currentGrade, setter: setCurrentGrade, hint: "Your grade in the class right now" },
+                { id: "goal", label: "Target grade", value: desiredGrade, setter: setDesiredGrade, hint: "The overall grade you want to finish with" },
+                { id: "weight", label: "Final weight", value: finalExamWeight, setter: setFinalExamWeight, hint: "How much the final counts toward your course grade" },
               ].map(field => (
                 <div key={field.id}>
                   <label htmlFor={field.id} className="premium-label">{field.label}</label>
@@ -911,13 +988,14 @@ export default function Home() {
                       value={field.value}
                       onChange={e => field.setter(parseFloat(e.target.value) || 0)}
                       className="premium-input"
+                      title={field.hint}
                     />
-                    <span style={{ position: "absolute", right: 18, top: "50%", transform: "translateY(-50%)", color: "#9ca3af", fontWeight: 700, fontSize: "0.95rem" }}>%</span>
+                    <span className="input-suffix">%</span>
                   </div>
-                  <p style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.72)", marginTop: 6 }}>{field.hint}</p>
                 </div>
               ))}
             </div>
+            <p className="input-help">Final weight is how much the final counts toward your course grade — check your syllabus.</p>
 
             {/* Button */}
             <button className="calc-btn" onClick={handleCalculate} disabled={isCalculating}>
@@ -925,7 +1003,7 @@ export default function Home() {
                 {isCalculating ? (
                   <><span className="spin"><Loader2 style={{ width: 18, height: 18 }} /></span> Calculating…</>
                 ) : (
-                  <><Calculator style={{ width: 18, height: 18 }} /> Calculate My Score</>
+                  <><Calculator style={{ width: 17, height: 17 }} /> Calculate my score</>
                 )}
               </span>
             </button>
@@ -942,9 +1020,9 @@ export default function Home() {
                   const maxPossible = projectCourseGrade(resultInputs.current, resultInputs.weight, 100);
                   const floor = projectCourseGrade(resultInputs.current, resultInputs.weight, 0);
                   const d = req > 100
-                    ? { label: "Not reachable", emoji: "⛔", bg: "rgba(248,113,113,0.16)", color: "#fca5a5", border: "rgba(248,113,113,0.35)" }
+                    ? { label: "Not reachable", emoji: "⛔", color: "#f87171", fg: "#b91c1c", tint: "#fef2f2" }
                     : req < 0
-                      ? { label: "Already secured", emoji: "✅", bg: "rgba(52,211,153,0.16)", color: "#6ee7b7", border: "rgba(52,211,153,0.35)" }
+                      ? { label: "Already secured", emoji: "✅", color: "#34d399", fg: "#047857", tint: "#ecfdf5" }
                       : getDifficulty(req);
                   const summary = req > 100
                     ? `Even 100% on the final only gets you to ${maxPossible}%. Try a target of ${Math.floor(maxPossible)}% or lower.`
@@ -960,20 +1038,20 @@ export default function Home() {
                             {shown}{Number.isFinite(req) && <span>%</span>}
                           </p>
                         </div>
-                        <span className="res-badge" style={{ background: d.bg, border: `1px solid ${d.border}`, color: d.color }}>
-                          {d.emoji} {d.label}
+                        <span className="res-badge" style={{ background: d.tint, color: d.fg }}>
+                          {d.label}
                         </span>
                       </div>
                       <div className="res-track">
-                        <div className="res-fill" style={{ width: `${Math.min(Math.max(req, 0), 100)}%`, background: d.color }} />
+                        <div className="res-fill" style={{ width: `${Math.min(Math.max(req, 0), 100)}%`, background: d.fg }} />
                       </div>
-                      <p className="res-summary" style={{ color: req > 100 ? "#fca5a5" : "rgba(255,255,255,0.75)" }}>
-                        {req > 100 ? <AlertCircle style={{ width: 14, height: 14, flexShrink: 0, marginTop: 2 }} /> : <CheckCircle2 style={{ width: 14, height: 14, flexShrink: 0, marginTop: 2, color: "#6ee7b7" }} />}
+                      <p className="res-summary" style={{ color: req > 100 ? "#b91c1c" : "#4b5563" }}>
+                        {req > 100 ? <AlertCircle style={{ width: 14, height: 14, flexShrink: 0, marginTop: 2 }} /> : <CheckCircle2 style={{ width: 14, height: 14, flexShrink: 0, marginTop: 2, color: "#059669" }} />}
                         <span>{summary}</span>
                       </p>
                       <div className="res-chips">
-                        <div className="stat-chip"><b>{maxPossible}%</b><span>Max possible (100% on final)</span></div>
-                        <div className="stat-chip"><b>{floor}%</b><span>If you score 0 on final</span></div>
+                        <div className="stat-chip"><b>{maxPossible}%</b><span>Max possible</span></div>
+                        <div className="stat-chip"><b>{floor}%</b><span>If 0 on final</span></div>
                       </div>
                     </>
                   );
