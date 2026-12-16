@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ChevronDown, ClipboardCheck, Zap, ArrowRight, Users, Minus, Plus } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import NumInput from "@/components/NumInput";
 import CalculatorLinks from "@/components/CalculatorLinks";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
@@ -199,10 +200,10 @@ export default function TestGradeCalculator() {
                 <>
                   <div>
                     <label className="tg-label" htmlFor="total-q">Total questions</label>
-                    <input
-                      id="total-q" type="number" inputMode="numeric" min="1" max="1000" step="1" className="dc-input tg-input"
-                      value={totalQuestions || ""}
-                      onChange={e => setTotalQuestions(parseInt(e.target.value, 10) || 0)}
+                    <NumInput
+                      id="total-q" inputMode="numeric" min="1" max="1000" step="1" className="dc-input tg-input"
+                      value={totalQuestions} blankZero integer
+                      onValue={setTotalQuestions}
                     />
                   </div>
                   <div>
@@ -212,11 +213,11 @@ export default function TestGradeCalculator() {
                       <button className="step-btn" onClick={() => stepWrong(-1)} disabled={wrong <= 0} aria-label="One fewer wrong answer">
                         <Minus style={{ width: 16, height: 16 }} />
                       </button>
-                      <input
-                        id="wrong-q" type="number" inputMode="numeric" min="0" max={totalQuestions} step="1"
+                      <NumInput
+                        id="wrong-q" inputMode="numeric" min="0" max={totalQuestions} step="1"
                         className="dc-input tg-input" style={{ minWidth: 0 }}
-                        value={wrong === 0 ? "0" : wrong || ""}
-                        onChange={e => setWrong(parseInt(e.target.value, 10) || 0)}
+                        value={wrong} integer
+                        onValue={setWrong}
                       />
                       <button className="step-btn" onClick={() => stepWrong(1)} disabled={wrong >= totalQuestions} aria-label="One more wrong answer">
                         <Plus style={{ width: 16, height: 16 }} />
@@ -228,18 +229,18 @@ export default function TestGradeCalculator() {
                 <>
                   <div>
                     <label className="tg-label" htmlFor="earned-p">Points earned</label>
-                    <input
-                      id="earned-p" type="number" inputMode="decimal" min="0" step="0.5" className="dc-input tg-input"
-                      value={earned === 0 ? "0" : earned || ""}
-                      onChange={e => setEarned(parseFloat(e.target.value) || 0)}
+                    <NumInput
+                      id="earned-p" inputMode="decimal" min="0" step="0.5" className="dc-input tg-input"
+                      value={earned}
+                      onValue={setEarned}
                     />
                   </div>
                   <div>
                     <label className="tg-label" htmlFor="total-p">Out of</label>
-                    <input
-                      id="total-p" type="number" inputMode="decimal" min="1" step="0.5" className="dc-input tg-input"
-                      value={totalPoints || ""}
-                      onChange={e => setTotalPoints(parseFloat(e.target.value) || 0)}
+                    <NumInput
+                      id="total-p" inputMode="decimal" min="1" step="0.5" className="dc-input tg-input"
+                      value={totalPoints} blankZero
+                      onValue={setTotalPoints}
                     />
                   </div>
                 </>

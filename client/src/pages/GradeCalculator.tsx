@@ -23,7 +23,7 @@ const blankRow = (): GradeEntry => ({ id: Math.random().toString(36).slice(2, 9)
 const freshRows = () => [blankRow(), blankRow(), blankRow(), blankRow(), blankRow()];
 const num = (s: string) => (s.trim() === "" ? NaN : parseFloat(s));
 
-interface Result { overall: number; letter: string; counted: number; skipped: number; weightUsed: number; equalWeights: boolean; }
+interface Result { overall: number; letter: string; counted: number; skipped: number; weightUsed: number; equalWeights: boolean; byPoints: boolean; }
 
 const faqData = [
   { question: "Does it matter if my percentages don't equal 100?", answer: "Not really. Maybe your prof hasn't posted every grade yet, or you're checking mid-semester before everything's due. The calculator divides by whatever weight you've entered so far, so the result is your current average on the work that's been graded." },
@@ -65,17 +65,19 @@ export default function GradeCalculator() {
 
   const handleCalculate = async () => {
     const graded = grades
-      .map(g => ({ pct: rowPercent(g), weight: num(g.weight) }))
-      .filter((g): g is { pct: number; weight: number } => g.pct !== null);
+      .map(g => ({ pct: rowPercent(g), weight: num(g.weight), max: num(g.maxPoints) }))
+      .filter((g): g is { pct: number; weight: number; max: number } => g.pct !== null);
     if (!graded.length) { setNoInput(true); setResult(null); return; }
     setNoInput(false);
     setIsCalculating(true);
     await new Promise(r => setTimeout(r, 250));
 
     // No weights at all → a plain average. Otherwise only weighted rows count.
+    // In points mode an unweighted average is total earned ÷ total possible
+    // (18/20 + 42/50 + 85/100 = 145/170 = 85.29%), so each row weighs its max.
     const equalWeights = graded.every(g => !(g.weight > 0));
     const used = equalWeights
-      ? graded.map(g => ({ grade: g.pct, weight: 1 }))
+      ? graded.map(g => ({ grade: g.pct, weight: gradeType === "points" ? g.max : 1 }))
       : graded.filter(g => g.weight > 0).map(g => ({ grade: g.pct, weight: g.weight }));
     const { overallGrade, totalWeight } = calculateOverallGrade(used);
 
@@ -86,6 +88,7 @@ export default function GradeCalculator() {
       skipped: graded.length - used.length,
       weightUsed: equalWeights ? 0 : totalWeight,
       equalWeights,
+      byPoints: equalWeights && gradeType === "points",
     });
     setIsCalculating(false);
     setCalcCount(c => c + 1);
@@ -227,11 +230,13 @@ export default function GradeCalculator() {
               <div className="dc-track"><div className="dc-fill" style={{ width: `${barWidth}%` }} /></div>
               <div className="dc-chips">
                 <div className="dc-chip"><b>{result.counted}</b><span>Items counted</span></div>
-                <div className="dc-chip"><b>{result.equalWeights ? "Equal" : `${result.weightUsed}%`}</b><span>Weight used</span></div>
+                <div className="dc-chip"><b>{result.byPoints ? "By points" : result.equalWeights ? "Equal" : `${result.weightUsed}%`}</b><span>Weight used</span></div>
                 <div className="dc-chip"><b>{nextLetter ? `${nextLetter[1]} at ${nextLetter[0]}%` : "Top grade"}</b><span>Next letter</span></div>
               </div>
               {result.equalWeights && result.counted > 1 && (
-                <p className="dc-res-note">No weights entered, so every assignment counts the same.</p>
+                <p className="dc-res-note">{result.byPoints
+                  ? "No weights entered, so this is total points earned ÷ total points possible."
+                  : "No weights entered, so every assignment counts the same."}</p>
               )}
               {result.skipped > 0 && (
                 <p className="dc-res-note">{result.skipped} {result.skipped === 1 ? "row has" : "rows have"} a grade but no weight, so {result.skipped === 1 ? "it was" : "they were"} left out.</p>

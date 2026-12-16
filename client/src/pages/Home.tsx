@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
+import NumInput from "@/components/NumInput";
 import { calculateFinalGrade, projectCourseGrade, letterForPercentage } from "@shared/gradeMath";
 import {
   AlertCircle, CheckCircle2, Loader2, ArrowRight,
@@ -983,10 +984,10 @@ export default function Home() {
                 <div key={field.id}>
                   <label htmlFor={field.id} className="premium-label">{field.label}</label>
                   <div style={{ position: "relative" }}>
-                    <input
-                      id={field.id} type="number" min="0" max="100" step="0.1"
+                    <NumInput
+                      id={field.id} inputMode="decimal" min="0" max={field.id === "weight" ? "100" : undefined} step="0.1"
                       value={field.value}
-                      onChange={e => field.setter(parseFloat(e.target.value) || 0)}
+                      onValue={field.setter}
                       className="premium-input"
                       title={field.hint}
                     />

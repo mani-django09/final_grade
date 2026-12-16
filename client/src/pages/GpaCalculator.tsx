@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
+import NumInput from "@/components/NumInput";
 import { Plus, X, ChevronDown, Target, GraduationCap, RefreshCw, ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -212,10 +213,10 @@ export default function GpaCalculator() {
                     </select>
                   )}
 
-                  <input
-                    type="number" inputMode="decimal" min="0" max="12" step="0.5" className="dc-input"
-                    placeholder="3" value={c.credits || ""}
-                    onChange={e => update(c.id, { credits: parseFloat(e.target.value) || 0 })}
+                  <NumInput
+                    inputMode="decimal" min="0" max="12" step="0.5" className="dc-input"
+                    placeholder="3" value={c.credits} blankZero
+                    onValue={n => update(c.id, { credits: n })}
                     aria-label={`Course ${i + 1} credits`}
                   />
 
@@ -255,18 +256,18 @@ export default function GpaCalculator() {
             <div className="cum-grid">
               <div>
                 <label className="dc-col-head" style={{ display: "block", marginBottom: 6 }} htmlFor="prior-gpa">Prior GPA</label>
-                <input
-                  id="prior-gpa" type="number" inputMode="decimal" min="0" max="5" step="0.01" className="dc-input"
-                  placeholder="3.20" value={priorGpa || ""}
-                  onChange={e => setPriorGpa(parseFloat(e.target.value) || 0)}
+                <NumInput
+                  id="prior-gpa" inputMode="decimal" min="0" max="5" step="0.01" className="dc-input"
+                  placeholder="3.20" value={priorGpa} blankZero
+                  onValue={setPriorGpa}
                 />
               </div>
               <div>
                 <label className="dc-col-head" style={{ display: "block", marginBottom: 6 }} htmlFor="prior-credits">Credits earned so far</label>
-                <input
-                  id="prior-credits" type="number" inputMode="decimal" min="0" step="0.5" className="dc-input"
-                  placeholder="30" value={priorCredits || ""}
-                  onChange={e => setPriorCredits(parseFloat(e.target.value) || 0)}
+                <NumInput
+                  id="prior-credits" inputMode="decimal" min="0" step="0.5" className="dc-input"
+                  placeholder="30" value={priorCredits} blankZero
+                  onValue={setPriorCredits}
                 />
               </div>
             </div>

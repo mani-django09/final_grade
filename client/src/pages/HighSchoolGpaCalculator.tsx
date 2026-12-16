@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import NumInput from "@/components/NumInput";
 import { FaqSection, GpaBreadcrumb, GpaSchema, GpaToolLinks, type Faq } from "@/components/GpaShared";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
@@ -159,8 +160,8 @@ export default function HighSchoolGpaCalculator() {
                     aria-label={`${activeYear}th grade class ${i + 1} type`}>
                     {(Object.keys(LEVEL_LABELS) as CourseLevel[]).map(l => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
                   </select>
-                  <input type="number" inputMode="decimal" min="0" max="10" step="0.5" className="dc-input" placeholder="1"
-                    value={c.credits || ""} onChange={e => update(c.id, { credits: parseFloat(e.target.value) || 0 })}
+                  <NumInput inputMode="decimal" min="0" max="10" step="0.5" className="dc-input" placeholder="1"
+                    value={c.credits} blankZero onValue={n => update(c.id, { credits: n })}
                     aria-label={`${activeYear}th grade class ${i + 1} credits`} />
                   <button onClick={() => remove(c.id)} className="dc-del" aria-label={`Remove class ${i + 1}`}>
                     <X style={{ width: 15, height: 15 }} />

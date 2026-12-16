@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Plus, X } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import NumInput from "@/components/NumInput";
 import { FaqSection, GpaBreadcrumb, GpaSchema, GpaToolLinks, type Faq } from "@/components/GpaShared";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
@@ -133,13 +134,13 @@ export default function WeightedGpaCalculator() {
             </div>
             <div>
               <label className="dc-col-head" htmlFor="wg-h">Honors bonus</label>
-              <input id="wg-h" type="number" min="0" max="2" step="0.1" className="dc-input" value={honorsBonus}
-                onChange={e => setHonorsBonus(Math.max(0, parseFloat(e.target.value) || 0))} />
+              <NumInput id="wg-h" inputMode="decimal" min="0" max="2" step="0.1" className="dc-input" value={honorsBonus}
+                onValue={n => setHonorsBonus(Math.max(0, n))} />
             </div>
             <div>
               <label className="dc-col-head" htmlFor="wg-ap">AP / IB bonus</label>
-              <input id="wg-ap" type="number" min="0" max="2" step="0.1" className="dc-input" value={apBonus}
-                onChange={e => setApBonus(Math.max(0, parseFloat(e.target.value) || 0))} />
+              <NumInput id="wg-ap" inputMode="decimal" min="0" max="2" step="0.1" className="dc-input" value={apBonus}
+                onValue={n => setApBonus(Math.max(0, n))} />
             </div>
           </div>
 
@@ -165,8 +166,8 @@ export default function WeightedGpaCalculator() {
                   <select className="dc-select" value={c.level} onChange={e => update(c.id, { level: e.target.value as CourseLevel })} aria-label={`Class ${i + 1} type`}>
                     {(Object.keys(LEVEL_LABELS) as CourseLevel[]).map(l => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
                   </select>
-                  <input type="number" inputMode="decimal" min="0" max="10" step="0.5" className="dc-input" placeholder="1"
-                    value={c.credits || ""} onChange={e => update(c.id, { credits: parseFloat(e.target.value) || 0 })} aria-label={`Class ${i + 1} credits`} />
+                  <NumInput inputMode="decimal" min="0" max="10" step="0.5" className="dc-input" placeholder="1"
+                    value={c.credits} blankZero onValue={n => update(c.id, { credits: n })} aria-label={`Class ${i + 1} credits`} />
                   {c.grade ? (
                     <span className="wg-pts">{gradePointsFor(c.grade, c.level, true, bonuses).toFixed(1)}</span>
                   ) : (
