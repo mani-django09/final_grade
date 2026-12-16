@@ -85,7 +85,7 @@ export default function WeightedGpaCalculator() {
     setRows(rs => rs.map(r => (r.id === id ? { ...r, ...patch } : r)));
 
   const gridCols = "2fr 1fr 1.1fr 0.8fr 62px 38px";
-  const smCols = "0.9fr 1.35fr 0.75fr 30px";
+  const smCols = "1.05fr 1.2fr 0.75fr 30px";
 
   return (
     <div className="dc-page">

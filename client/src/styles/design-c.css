@@ -264,9 +264,9 @@
   .dc-chip span { font-size: 0.6rem; }
 }
 
-/* Very small phones: class rows with a Type column go to two lines —
+/* Small phones (up to 380px): class rows with a Type column go to two lines —
    name, credits, remove on top; grade and type underneath. */
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .dc-row-grid.dc-tight { grid-template-columns: 1fr 1fr 52px 30px !important; }
   .dc-tight > .dc-full { grid-column: 1 / 3; grid-row: 1; }
   .dc-tight > input:not(.dc-full) { grid-column: 3; grid-row: 1; }
