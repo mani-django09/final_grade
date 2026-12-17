@@ -19,6 +19,9 @@
 .fgc-main p:not(.dc-panel *), .fgc-main li:not(.dc-panel *) { font-size: 1rem; line-height: 1.7; color: #374151; }
 .fgc-main p:not(.dc-panel *) { margin: 0 0 14px; }
 .fgc-main ul:not(.dc-panel *), .fgc-main ol:not(.dc-panel *) { margin: 0 0 14px; padding-left: 22px; }
+.fgc-main ul:not(.dc-panel *) { list-style: disc; }
+.fgc-main ol:not(.dc-panel *) { list-style: decimal; }
+.fgc-main li:not(.dc-panel *)::marker { color: #9ca3af; }
 .fgc-main li:not(.dc-panel *) { margin-bottom: 4px; }
 .fgc-main a:not(.dc-panel *) { color: #1d4ed8; }
 .fgc-main strong { color: #111; }
