@@ -55,7 +55,7 @@ const faqs: Faq[] = [
   },
   {
     question: "Do dual enrollment college classes count as weighted?",
-    answer: "At many high schools, yes — dual enrollment courses are usually weighted the same as AP (+1.0). Choose AP / IB as the course type for those classes if that's your school's rule.",
+    answer: "At many high schools, yes — dual enrollment courses are usually weighted the same as AP (+1.0). Choose College as the course type for those classes: it gets the same bonus as AP / IB.",
   },
 ];
 
@@ -70,7 +70,7 @@ export default function WeightedGpaCalculator() {
   const [rows, setRows] = useState<Row[]>(starter);
   const [honorsBonus, setHonorsBonus] = useState(0.5);
   const [apBonus, setApBonus] = useState(1.0);
-  const bonuses = { regular: 0, honors: honorsBonus, ap: apBonus };
+  const bonuses = { regular: 0, honors: honorsBonus, ap: apBonus, college: apBonus };
 
   const w = calculateGpa(rows, true, bonuses);
   const u = calculateGpa(rows, false);
@@ -138,7 +138,7 @@ export default function WeightedGpaCalculator() {
                 onValue={n => setHonorsBonus(Math.max(0, n))} />
             </div>
             <div>
-              <label className="dc-col-head" htmlFor="wg-ap">AP / IB bonus</label>
+              <label className="dc-col-head" htmlFor="wg-ap">AP / IB / College bonus</label>
               <NumInput id="wg-ap" inputMode="decimal" min="0" max="2" step="0.1" className="dc-input" value={apBonus}
                 onValue={n => setApBonus(Math.max(0, n))} />
             </div>

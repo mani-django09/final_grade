@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateCumulativeGpa,
+  gradeNeededForTarget,
   calculateGpa,
   gradePointsFor,
   letterForGpa,
@@ -183,5 +184,26 @@ describe("gpaNeededForTarget", () => {
 
   it("returns NaN with no remaining credits", () => {
     expect(gpaNeededForTarget(3.0, 60, 3.2, 0)).toBeNaN();
+  });
+});
+
+describe("gradeNeededForTarget", () => {
+  it("matches the RapidTables remaining-weight example", () => {
+    // homework 90 (20%), midterm 78 (40%) → 82% over 60%; target 85 → 89.5
+    expect(gradeNeededForTarget(82, 60, 85)).toBe(89.5);
+  });
+  it("returns null when the whole course is graded", () => {
+    expect(gradeNeededForTarget(82, 100, 85)).toBeNull();
+  });
+  it("goes above 100 when the target is out of reach", () => {
+    expect(gradeNeededForTarget(60, 80, 90)).toBe(210);
+  });
+});
+
+describe("pass / no-pass courses", () => {
+  it("are left out of the GPA", () => {
+    const r = calculateGpa([{ grade: "A", credits: 3 }, { grade: "P", credits: 3 }, { grade: "NP", credits: 1 }]);
+    expect(r.gpa).toBe(4);
+    expect(r.countedCourses).toBe(1);
   });
 });

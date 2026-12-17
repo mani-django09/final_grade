@@ -7,23 +7,26 @@ import CalculatorLinks from "@/components/CalculatorLinks";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
-import { calculateOverallGrade, letterForPercentage } from "@shared/gradeMath";
+import { calculateOverallGrade, letterForPercentage, gradeNeededForTarget } from "@shared/gradeMath";
 import "@/styles/design-c.css";
 
 type GradeType = "percentage" | "letters" | "points";
 // Everything is kept as the raw input string so a blank field and a real 0
 // (e.g. 0/50 on a missed quiz) stay distinguishable.
-interface GradeEntry { id: string; name: string; grade: string; weight: string; points: string; maxPoints: string; }
+// `on` is the row's checkbox: an unticked row stays on screen but is left
+// out of the average, for trying "what if I drop this quiz".
+interface GradeEntry { id: string; name: string; grade: string; weight: string; points: string; maxPoints: string; on: boolean; }
 
 const letterGradeValues: { [key: string]: number } = { "A+": 97, "A": 95, "A-": 92, "B+": 89, "B": 85, "B-": 82, "C+": 79, "C": 75, "C-": 72, "D+": 69, "D": 65, "D-": 62, "F": 50 };
 const letterGradeOptions = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"];
 const LETTER_CUTOFFS: [number, string][] = [[60, "D-"], [63, "D"], [67, "D+"], [70, "C-"], [73, "C"], [77, "C+"], [80, "B-"], [83, "B"], [87, "B+"], [90, "A-"], [93, "A"]];
 
-const blankRow = (): GradeEntry => ({ id: Math.random().toString(36).slice(2, 9), name: "", grade: "", weight: "", points: "", maxPoints: "" });
+const blankRow = (): GradeEntry => ({ id: Math.random().toString(36).slice(2, 9), name: "", grade: "", weight: "", points: "", maxPoints: "", on: true });
 const freshRows = () => [blankRow(), blankRow(), blankRow(), blankRow(), blankRow()];
 const num = (s: string) => (s.trim() === "" ? NaN : parseFloat(s));
 
-interface Result { overall: number; letter: string; counted: number; skipped: number; weightUsed: number; equalWeights: boolean; byPoints: boolean; }
+interface TargetInfo { target: number; needed: number | null; remaining: number; }
+interface Result { overall: number; letter: string; counted: number; skipped: number; weightUsed: number; equalWeights: boolean; byPoints: boolean; goal: TargetInfo | null; }
 
 const faqData = [
   { question: "Does it matter if my percentages don't equal 100?", answer: "Not really. Maybe your prof hasn't posted every grade yet, or you're checking mid-semester before everything's due. The calculator divides by whatever weight you've entered so far, so the result is your current average on the work that's been graded." },
@@ -50,6 +53,7 @@ export default function GradeCalculator() {
   const [calcCount, setCalcCount] = useState(0);
   const [barWidth, setBarWidth] = useState(0);
   const [noInput, setNoInput] = useState(false);
+  const [target, setTarget] = useState("");
   const resultRef = useRef<HTMLDivElement>(null);
 
   // Percentage for a row, or null when the row isn't filled in yet.
@@ -65,6 +69,7 @@ export default function GradeCalculator() {
 
   const handleCalculate = async () => {
     const graded = grades
+      .filter(g => g.on)
       .map(g => ({ pct: rowPercent(g), weight: num(g.weight), max: num(g.maxPoints) }))
       .filter((g): g is { pct: number; weight: number; max: number } => g.pct !== null);
     if (!graded.length) { setNoInput(true); setResult(null); return; }
@@ -81,6 +86,13 @@ export default function GradeCalculator() {
       : graded.filter(g => g.weight > 0).map(g => ({ grade: g.pct, weight: g.weight }));
     const { overallGrade, totalWeight } = calculateOverallGrade(used);
 
+    // Target only makes sense with real percent weights: it's the average
+    // needed on whatever share of the course hasn't been graded yet.
+    const t = num(target);
+    const goal = !isNaN(t) && !equalWeights
+      ? { target: t, needed: gradeNeededForTarget(overallGrade, totalWeight, t), remaining: Math.round((100 - totalWeight) * 100) / 100 }
+      : null;
+
     setResult({
       overall: overallGrade,
       letter: letterForPercentage(overallGrade),
@@ -89,6 +101,7 @@ export default function GradeCalculator() {
       weightUsed: equalWeights ? 0 : totalWeight,
       equalWeights,
       byPoints: equalWeights && gradeType === "points",
+      goal,
     });
     setIsCalculating(false);
     setCalcCount(c => c + 1);
@@ -98,10 +111,11 @@ export default function GradeCalculator() {
 
   const addGrade = () => setGrades(gs => [...gs, blankRow()]);
   const removeGrade = (id: string) => setGrades(gs => (gs.length > 1 ? gs.filter(g => g.id !== id) : gs));
-  const updateGrade = (id: string, field: keyof GradeEntry, value: string) => setGrades(gs => gs.map(g => (g.id === id ? { ...g, [field]: value } : g)));
-  const handleReset = () => { setGrades(freshRows()); setResult(null); setBarWidth(0); setNoInput(false); };
+  const toggleRow = (id: string) => setGrades(gs => gs.map(g => (g.id === id ? { ...g, on: !g.on } : g)));
+  const updateGrade = (id: string, field: Exclude<keyof GradeEntry, "on">, value: string) => setGrades(gs => gs.map(g => (g.id === id ? { ...g, [field]: value } : g)));
+  const handleReset = () => { setGrades(freshRows()); setTarget(""); setResult(null); setBarWidth(0); setNoInput(false); };
 
-  const totalWeight = grades.reduce((s, g) => s + (num(g.weight) || 0), 0);
+  const totalWeight = grades.reduce((s, g) => s + (g.on ? num(g.weight) || 0 : 0), 0);
   const animatedOverall = useCountUp(result?.overall ?? 0);
   const flash = useHighlightOnChange(calcCount, 950);
 
@@ -150,9 +164,14 @@ export default function GradeCalculator() {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {grades.map((grade, index) => (
-              <div key={grade.id} className="dc-row">
+              <div key={grade.id} className="dc-row" style={grade.on ? undefined : { opacity: 0.5 }}>
                 <div className="dc-row-grid" style={{ display: "grid", gridTemplateColumns: gridCols, gap: 10, alignItems: "center", ["--sm-cols" as string]: smCols }}>
-                  <input type="text" placeholder={`Assignment ${index + 1}`} value={grade.name} onChange={e => updateGrade(grade.id, "name", e.target.value)} className="dc-input dc-full" aria-label={`Assignment ${index + 1} name`} />
+                  <div className="dc-full gc-name">
+                    <input type="checkbox" checked={grade.on} onChange={() => toggleRow(grade.id)} className="gc-check"
+                      title={grade.on ? "Counted. Untick to leave this row out." : "Left out. Tick to count it."}
+                      aria-label={`Count assignment ${index + 1}`} />
+                    <input type="text" placeholder={`Assignment ${index + 1}`} value={grade.name} onChange={e => updateGrade(grade.id, "name", e.target.value)} className="dc-input" style={{ flex: 1, minWidth: 0 }} aria-label={`Assignment ${index + 1} name`} />
+                  </div>
 
                   {gradeType === "percentage" && (
                     <div style={{ position: "relative" }}>
@@ -205,6 +224,16 @@ export default function GradeCalculator() {
               <span><b>Weights so far: {totalWeight}%.</b> That's fine mid-semester — the result is your average on what's been graded.</span>
             </div>
           )}
+          <div className="gc-target">
+            <label htmlFor="gc-target">Target course grade <span>(optional)</span></label>
+            <div style={{ position: "relative", width: 120 }}>
+              <input id="gc-target" type="number" inputMode="decimal" min="0" max="100" step="0.1" placeholder="85"
+                value={target} onChange={e => setTarget(e.target.value)} className="dc-input" style={{ paddingRight: 30 }} />
+              <span className="dc-suffix">%</span>
+            </div>
+            <p>Shows the average you need on the weight that's still ungraded.</p>
+          </div>
+
           {noInput && (
             <div className="dc-note warn">
               <AlertTriangle style={{ width: 16, height: 16, flexShrink: 0, marginTop: 2, color: "#f59e0b" }} />
@@ -237,6 +266,22 @@ export default function GradeCalculator() {
                 <p className="dc-res-note">{result.byPoints
                   ? "No weights entered, so this is total points earned ÷ total points possible."
                   : "No weights entered, so every assignment counts the same."}</p>
+              )}
+              {result.goal && (
+                result.goal.needed === null ? (
+                  <p className="dc-res-note">Your weights cover the whole course, so {result.overall}% is final. There's nothing left to raise it toward {result.goal.target}%.</p>
+                ) : (
+                  <div className={`dc-note ${result.goal.needed > 100 ? "bad" : ""}`} style={{ marginTop: 12, marginBottom: 0 }}>
+                    <span>{result.goal.needed > 100
+                      ? <>To reach <b>{result.goal.target}%</b> you'd need <b>{result.goal.needed}%</b> on the remaining {result.goal.remaining}% of the course, which isn't possible without extra credit.</>
+                      : result.goal.needed <= 0
+                      ? <>You've already locked in <b>{result.goal.target}%</b>: even 0% on the remaining {result.goal.remaining}% keeps you there.</>
+                      : <>You need an average of <b>{result.goal.needed}%</b> on the remaining {result.goal.remaining}% of the course to finish at <b>{result.goal.target}%</b>.</>}</span>
+                  </div>
+                )
+              )}
+              {result.equalWeights && target.trim() !== "" && (
+                <p className="dc-res-note">Add weights (in %) to see what you need for your {target}% target.</p>
               )}
               {result.skipped > 0 && (
                 <p className="dc-res-note">{result.skipped} {result.skipped === 1 ? "row has" : "rows have"} a grade but no weight, so {result.skipped === 1 ? "it was" : "they were"} left out.</p>

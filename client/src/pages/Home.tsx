@@ -4,12 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
 import NumInput from "@/components/NumInput";
-import { calculateFinalGrade, projectCourseGrade, letterForPercentage } from "@shared/gradeMath";
+import { calculateFinalGrade, projectCourseGrade, letterForPercentage, calculateOverallGrade } from "@shared/gradeMath";
 import {
   AlertCircle, CheckCircle2, Loader2, ArrowRight,
   Target, Award, ChevronDown, GraduationCap,
   Calculator, Shield, Brain, TrendingUp,
-  Sparkles, BookOpen, Zap, BarChart3, Share2, Check, ImageDown, Printer
+  Sparkles, BookOpen, Zap, BarChart3, Share2, Check, ImageDown, Printer, Plus, X
 } from "lucide-react";
 import { renderResultCard, downloadBlob } from "@/lib/resultImage";
 import Header from "@/components/Header";
@@ -38,6 +38,23 @@ function paramNumber(params: URLSearchParams, key: string, fallback: number) {
   return Number.isFinite(n) && n >= 0 && n <= 100 ? n : fallback;
 }
 
+interface GradePart { id: string; name: string; grade: string; weight: string; }
+const blankPart = (): GradePart => ({ id: Math.random().toString(36).slice(2, 9), name: "", grade: "", weight: "" });
+
+/**
+ * Current grade from a list of graded work: the weighted average of rows
+ * with a grade, or a plain average when no weights are filled in. Null
+ * until at least one grade is entered.
+ */
+function averageOfParts(parts: GradePart[]): { grade: number; equal: boolean; count: number } | null {
+  const num = (t: string) => (t.trim() === "" ? NaN : parseFloat(t));
+  const graded = parts.map(p => ({ g: num(p.grade), w: num(p.weight) })).filter(p => Number.isFinite(p.g));
+  if (!graded.length) return null;
+  const equal = graded.every(p => !(p.w > 0));
+  const used = equal ? graded.map(p => ({ grade: p.g, weight: 1 })) : graded.filter(p => p.w > 0).map(p => ({ grade: p.g, weight: p.w }));
+  return { grade: calculateOverallGrade(used).overallGrade, equal, count: used.length };
+}
+
 export default function Home() {
   useSeo({
     title: "Final Grade Calculator – What Do I Need on My Final Exam?",
@@ -61,6 +78,11 @@ export default function Home() {
   const [currentGrade, setCurrentGrade] = useState<number>(initial.current);
   const [finalExamWeight, setFinalExamWeight] = useState<number>(initial.weight);
   const [desiredGrade, setDesiredGrade] = useState<number>(initial.goal);
+  // "Work it out from my grades": the current grade comes from a list of
+  // graded work instead of being typed in. Kept as raw strings so a blank
+  // box and a real 0 stay different.
+  const [fromGrades, setFromGrades] = useState(false);
+  const [parts, setParts] = useState<GradePart[]>(() => [blankPart(), blankPart(), blankPart()]);
   const [copied, setCopied] = useState(false);
   const [showShareUrl, setShowShareUrl] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -74,6 +96,10 @@ export default function Home() {
 
   useEffect(() => { setMounted(true); }, []);
 
+  const partsAvg = averageOfParts(parts);
+  const updatePart = (id: string, patch: Partial<GradePart>) =>
+    setParts(ps => ps.map(p => (p.id === id ? { ...p, ...patch } : p)));
+
   // Computed in the browser — no network round-trip, so the slider can be live.
   const result = calculateFinalGrade(resultInputs.current, resultInputs.weight, resultInputs.goal);
 
@@ -85,8 +111,10 @@ export default function Home() {
     setIsCalculating(true);
     await new Promise(r => setTimeout(r, 250));
     // The final's weight is a share of the course, so it only makes sense in 0–100.
+    const current = fromGrades && partsAvg ? partsAvg.grade : currentGrade;
+    if (fromGrades && partsAvg) setCurrentGrade(partsAvg.grade); // keeps the share link in step
     setResultInputs({
-      current: Math.max(currentGrade, 0),
+      current: Math.max(current, 0),
       weight: Math.min(Math.max(finalExamWeight, 0), 100),
       goal: Math.max(desiredGrade, 0),
     });
@@ -885,6 +913,24 @@ export default function Home() {
           color: #9ca3af; font-weight: 600; font-size: 0.85rem; pointer-events: none;
         }
         .c-clean .input-help { color: #6b7280; font-size: 0.74rem; line-height: 1.45; margin: 8px 0 14px; }
+        .fg-seg { display: inline-flex; background: #f3f4f6; border-radius: 10px; padding: 3px; gap: 2px; margin-bottom: 14px; flex-wrap: wrap; }
+        .fg-seg button { border: none; background: none; border-radius: 8px; padding: 7px 12px; font-size: 0.8rem; font-weight: 600; color: #6b7280; cursor: pointer; }
+        .fg-seg button:hover:not(.on) { color: #111; background: #e5e7eb; }
+        .fg-seg button.on { background: #111; color: #fff; }
+        .fg-parts { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #eeeeec; }
+        .fg-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 32px; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .fg-head { margin-bottom: 6px; }
+        .fg-head span { color: #6b7280; font-size: 0.72rem; font-weight: 600; }
+        .c-clean .fg-row .premium-input { height: 40px; font-size: 0.95rem; }
+        .c-clean .fg-row .fg-name { font-weight: 500; padding-right: 10px; }
+        .fg-del { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; color: #6b7280; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .fg-del:disabled { opacity: 0.35; cursor: not-allowed; }
+        .fg-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .fg-add { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px dashed #d1d5db; background: #fff; color: #374151; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .fg-add:hover { background: #f9fafb; border-color: #9ca3af; }
+        .fg-avg { font-size: 0.85rem; color: #6b7280; }
+        .fg-avg b { color: #111; font-variant-numeric: tabular-nums; }
+        .c-clean .input-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         .c-clean .calc-btn {
           height: 46px; border-radius: 10px; font-size: 0.92rem; font-weight: 600; letter-spacing: 0;
           background: #111; box-shadow: none;
@@ -934,6 +980,8 @@ export default function Home() {
           .c-clean .input-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
           .c-clean .premium-input { font-size: 1rem; padding: 0 22px 0 10px; }
           .c-clean .input-suffix { right: 8px; }
+          .fg-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px; }
+          .fg-row .fg-name, .fg-head span:first-child { display: none; }
         }
       `}</style>
 
@@ -974,10 +1022,46 @@ export default function Home() {
           <div className="glass-card c-panel c-clean">
             <h2 className="c-panel-title">Work out your score</h2>
 
+            <div className="fg-seg" role="group" aria-label="How to enter your current grade">
+              <button className={!fromGrades ? "on" : ""} onClick={() => setFromGrades(false)} aria-pressed={!fromGrades}>I know my grade</button>
+              <button className={fromGrades ? "on" : ""} onClick={() => setFromGrades(true)} aria-pressed={fromGrades}>From my grades</button>
+            </div>
+
+            {fromGrades && (
+              <div className="fg-parts">
+                <div className="fg-row fg-head"><span>Graded work</span><span>Grade</span><span>Weight</span><span /></div>
+                {parts.map((p, i) => (
+                  <div key={p.id} className="fg-row">
+                    <input type="text" className="premium-input fg-name" placeholder={`Assignment ${i + 1}`} value={p.name}
+                      onChange={e => updatePart(p.id, { name: e.target.value })} aria-label={`Assignment ${i + 1} name`} />
+                    <div style={{ position: "relative" }}>
+                      <input type="number" inputMode="decimal" min="0" step="0.1" className="premium-input" placeholder="85" value={p.grade}
+                        onChange={e => updatePart(p.id, { grade: e.target.value })} aria-label={`Assignment ${i + 1} grade percent`} />
+                      <span className="input-suffix">%</span>
+                    </div>
+                    <div style={{ position: "relative" }}>
+                      <input type="number" inputMode="decimal" min="0" max="100" step="1" className="premium-input" placeholder="20" value={p.weight}
+                        onChange={e => updatePart(p.id, { weight: e.target.value })} aria-label={`Assignment ${i + 1} weight percent`} />
+                      <span className="input-suffix">%</span>
+                    </div>
+                    <button className="fg-del" onClick={() => setParts(ps => (ps.length > 1 ? ps.filter(x => x.id !== p.id) : ps))}
+                      disabled={parts.length === 1} aria-label={`Remove assignment ${i + 1}`}><X style={{ width: 14, height: 14 }} /></button>
+                  </div>
+                ))}
+                <div className="fg-foot">
+                  <button className="fg-add" onClick={() => setParts(ps => [...ps, blankPart()])}><Plus style={{ width: 14, height: 14 }} />Add grade</button>
+                  <span className="fg-avg" aria-live="polite">
+                    {partsAvg ? <>Current grade: <b>{partsAvg.grade}%</b></> : "Enter at least one grade"}
+                  </span>
+                </div>
+                {partsAvg?.equal && partsAvg.count > 1 && <p className="input-help" style={{ margin: "6px 0 0" }}>No weights entered, so each grade counts the same.</p>}
+              </div>
+            )}
+
             {/* Input grid */}
-            <div className="input-grid">
+            <div className={`input-grid${fromGrades ? " two" : ""}`}>
               {[
-                { id: "curr", label: "Current grade", value: currentGrade, setter: setCurrentGrade, hint: "Your grade in the class right now" },
+                ...(fromGrades ? [] : [{ id: "curr", label: "Current grade", value: currentGrade, setter: setCurrentGrade, hint: "Your grade in the class right now" }]),
                 { id: "goal", label: "Target grade", value: desiredGrade, setter: setDesiredGrade, hint: "The overall grade you want to finish with" },
                 { id: "weight", label: "Final weight", value: finalExamWeight, setter: setFinalExamWeight, hint: "How much the final counts toward your course grade" },
               ].map(field => (
@@ -999,7 +1083,7 @@ export default function Home() {
             <p className="input-help">Final weight is how much the final counts toward your course grade — check your syllabus.</p>
 
             {/* Button */}
-            <button className="calc-btn" onClick={handleCalculate} disabled={isCalculating}>
+            <button className="calc-btn" onClick={handleCalculate} disabled={isCalculating || (fromGrades && !partsAvg)}>
               <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
                 {isCalculating ? (
                   <><span className="spin"><Loader2 style={{ width: 18, height: 18 }} /></span> Calculating…</>

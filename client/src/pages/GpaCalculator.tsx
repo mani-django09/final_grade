@@ -9,8 +9,8 @@ import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
 import {
-  calculateGpa, calculateCumulativeGpa, letterForGpa, gradePointsFor,
-  GRADE_OPTIONS, LEVEL_LABELS,
+  calculateGpa, calculateCumulativeGpa, letterForGpa, gradePointsFor, letterForPercentage,
+  GRADE_OPTIONS, GRADE_POINTS, LEVEL_LABELS,
   type CourseLevel, type GpaCourse,
 } from "@shared/gradeMath";
 import "@/styles/design-c.css";
@@ -19,7 +19,15 @@ interface CourseRow extends GpaCourse {
   id: string;
   name: string;
   level: CourseLevel;
+  /** Percent grade as typed, used in Percent mode. */
+  pct: string;
 }
+
+type GradeMode = "letter" | "percent";
+
+/** Pass / no-pass grades earn credit but no grade points, so GPA skips them. */
+const PASS_FAIL = ["P", "NP"];
+
 
 const blankRow = (): CourseRow => ({
   id: Math.random().toString(36).slice(2, 9),
@@ -27,6 +35,7 @@ const blankRow = (): CourseRow => ({
   grade: "",
   credits: 3,
   level: "regular",
+  pct: "",
 });
 
 const faqData = [
@@ -48,7 +57,7 @@ const faqData = [
   },
   {
     question: "Do pass/fail courses count toward my GPA?",
-    answer: "Usually not. Pass/fail (or credit/no-credit) courses typically earn credit toward graduation but carry no grade points, so they're left out of the GPA calculation entirely. Just leave those courses out of this calculator.",
+    answer: "Usually not. Pass/fail (or credit/no-credit) courses typically earn credit toward graduation but carry no grade points, so they're left out of the GPA calculation entirely. Pick P or NP as the grade and the calculator skips that course for you.",
   },
   {
     question: "What's considered a good GPA?",
@@ -65,14 +74,24 @@ export default function GpaCalculator() {
   });
 
   const [weighted, setWeighted] = useState(false);
+  const [gradeMode, setGradeMode] = useState<GradeMode>("letter");
   const [courses, setCourses] = useState<CourseRow[]>([blankRow(), blankRow(), blankRow(), blankRow()]);
   const [useCumulative, setUseCumulative] = useState(false);
   const [priorGpa, setPriorGpa] = useState<number>(0);
   const [priorCredits, setPriorCredits] = useState<number>(0);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  // In Percent mode each typed percent becomes its letter (93+ A, 90+ A-, …).
+  const gradeOf = (c: CourseRow) => {
+    if (gradeMode === "letter") return c.grade;
+    const p = c.pct.trim() === "" ? NaN : parseFloat(c.pct);
+    return Number.isFinite(p) ? letterForPercentage(p) : "";
+  };
+  const effective = courses.map(c => ({ ...c, grade: gradeOf(c) }));
+  const passFail = effective.filter(c => PASS_FAIL.includes(c.grade)).length;
+
   // Recomputed on every keystroke — it's pure arithmetic in the browser.
-  const result = calculateGpa(courses, weighted);
+  const result = calculateGpa(effective, weighted);
   const cumulative = calculateCumulativeGpa(priorGpa, priorCredits, result);
 
   const maxScale = weighted ? 5.0 : 4.0;
@@ -163,11 +182,17 @@ export default function GpaCalculator() {
           <div className="dc-panel-head">
             <div>
               <h2 className="dc-panel-title">Add your courses</h2>
-              {weighted && <p className="dc-hint">Honors adds +0.5 and AP/IB adds +1.0 to each course's grade points.</p>}
+              {weighted && <p className="dc-hint">Honors adds +0.5 and AP, IB or college classes add +1.0 to each course's grade points.</p>}
             </div>
-            <div className="dc-seg" role="group" aria-label="GPA scale">
-              <button className={!weighted ? "on" : ""} onClick={() => setWeighted(false)} aria-pressed={!weighted}>Unweighted (4.0)</button>
-              <button className={weighted ? "on" : ""} onClick={() => setWeighted(true)} aria-pressed={weighted}>Weighted (5.0)</button>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <div className="dc-seg" role="group" aria-label="Grade format">
+                <button className={gradeMode === "letter" ? "on" : ""} onClick={() => setGradeMode("letter")} aria-pressed={gradeMode === "letter"}>Letters</button>
+                <button className={gradeMode === "percent" ? "on" : ""} onClick={() => setGradeMode("percent")} aria-pressed={gradeMode === "percent"}>Percent</button>
+              </div>
+              <div className="dc-seg" role="group" aria-label="GPA scale">
+                <button className={!weighted ? "on" : ""} onClick={() => setWeighted(false)} aria-pressed={!weighted}>Unweighted (4.0)</button>
+                <button className={weighted ? "on" : ""} onClick={() => setWeighted(true)} aria-pressed={weighted}>Weighted (5.0)</button>
+              </div>
             </div>
           </div>
 
@@ -181,7 +206,7 @@ export default function GpaCalculator() {
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {courses.map((c, i) => (
+            {effective.map((c, i) => (
               <div key={c.id} className="dc-row">
                 <div className="dc-row-grid" style={{ display: "grid", gridTemplateColumns: gridCols, gap: 10, alignItems: "center", ["--sm-cols" as string]: smCols }}>
                   <input
@@ -192,14 +217,31 @@ export default function GpaCalculator() {
                     aria-label={`Course ${i + 1} name`}
                   />
 
-                  <select
-                    className="dc-select" value={c.grade}
-                    onChange={e => update(c.id, { grade: e.target.value })}
-                    aria-label={`Course ${i + 1} grade`}
-                  >
-                    <option value="">Grade</option>
-                    {GRADE_OPTIONS.map(g => <option key={g} value={g}>{g}</option>)}
-                  </select>
+                  {gradeMode === "letter" ? (
+                    <select
+                      className="dc-select" value={c.grade}
+                      onChange={e => update(c.id, { grade: e.target.value })}
+                      aria-label={`Course ${i + 1} grade`}
+                    >
+                      <option value="">Grade</option>
+                      {GRADE_OPTIONS.map(g => <option key={g} value={g}>{g}</option>)}
+                      <optgroup label="Pass / no pass (not in GPA)">
+                        <option value="P">P</option>
+                        <option value="NP">NP</option>
+                      </optgroup>
+                    </select>
+                  ) : (
+                    <div style={{ position: "relative" }}>
+                      <input
+                        type="number" inputMode="decimal" min="0" max="110" step="0.1" className="dc-input"
+                        placeholder="90" value={c.pct} style={{ paddingRight: 30 }}
+                        onChange={e => update(c.id, { pct: e.target.value })}
+                        aria-label={`Course ${i + 1} grade percent`}
+                        title={c.grade ? `${c.pct}% counts as ${c.grade}` : undefined}
+                      />
+                      <span className="dc-suffix">%</span>
+                    </div>
+                  )}
 
                   {weighted && (
                     <select
@@ -221,12 +263,12 @@ export default function GpaCalculator() {
                   />
 
                   {/* Live contribution — what this row adds to the total. */}
-                  {c.grade && c.credits > 0 ? (
-                    <span className="row-points" title={`${gradePointsFor(c.grade, c.level, weighted)} points × ${c.credits} credits`}>
+                  {c.grade in GRADE_POINTS && c.credits > 0 ? (
+                    <span className="row-points" title={`${gradeMode === "percent" ? `${c.grade} · ` : ""}${gradePointsFor(c.grade, c.level, weighted)} points × ${c.credits} credits`}>
                       {(gradePointsFor(c.grade, c.level, weighted) * c.credits).toFixed(1)}
                     </span>
                   ) : (
-                    <span className="row-points empty">—</span>
+                    <span className="row-points empty" title={PASS_FAIL.includes(c.grade) ? "Pass/no-pass: not counted in GPA" : undefined}>{PASS_FAIL.includes(c.grade) ? c.grade : "—"}</span>
                   )}
 
                   <button
@@ -291,6 +333,9 @@ export default function GpaCalculator() {
                 <div className="dc-chip"><b>{result.qualityPoints.toFixed(1)}</b><span>Quality pts</span></div>
               </div>
 
+              {passFail > 0 && (
+                <p className="dc-res-note">{passFail} pass/no-pass {passFail === 1 ? "course isn't" : "courses aren't"} counted, as registrars leave them out of GPA.</p>
+              )}
               {useCumulative && priorCredits > 0 && (
                 <div className="cum-banner">
                   <div>

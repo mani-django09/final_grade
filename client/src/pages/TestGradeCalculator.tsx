@@ -8,11 +8,18 @@ import CalculatorLinks from "@/components/CalculatorLinks";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
-import { scoreFromQuestions, scoreFromPoints, buildGradingChart } from "@shared/gradeMath";
+import { scoreFromQuestions, scoreFromPoints, buildGradingChart, type LetterScale } from "@shared/gradeMath";
 import "@/styles/design-c.css";
 
 /** Question counts teachers reach for most often. */
 const QUICK_COUNTS = [10, 20, 25, 30, 50, 100];
+
+/** Rounding choices for the printed score, as decimal places. */
+const ROUNDING: { decimals: number; label: string }[] = [
+  { decimals: 0, label: "1%" },
+  { decimals: 1, label: "0.1%" },
+  { decimals: 2, label: "0.01%" },
+];
 
 type Mode = "questions" | "points";
 
@@ -27,7 +34,7 @@ const faqData = [
   },
   {
     question: "Can I enter partial credit or half points?",
-    answer: "Yes — switch to Points mode and enter the points earned and the points possible. It accepts decimals, so 17.5 out of 20 works fine. Question mode assumes each question is worth the same and marked right or wrong.",
+    answer: "Yes. In Questions mode you can enter half a wrong answer, like 2.5, when a question got half credit. For anything finer, switch to Points mode and enter the points earned and the points possible. It accepts decimals, so 17.5 out of 20 works fine.",
   },
   {
     question: "What if a student scores above 100% with extra credit?",
@@ -35,7 +42,7 @@ const faqData = [
   },
   {
     question: "Which grading scale does this use?",
-    answer: "The standard US scale: A is 93% and above, A- 90%, B+ 87%, B 83%, and so on down to F below 60%. If your school uses different cut-offs, the percentage is still exact — just read it against your own scale.",
+    answer: "By default the US plus/minus scale: A is 93% and above, A- 90%, B+ 87%, B 83%, and so on down to F below 60%. Switch the Scale option to A–F for the plain version: A 90%+, B 80%+, C 70%+, D 60%+, F below 60%. The letter is read from the rounded score, so pick the rounding you print on papers.",
   },
   {
     question: "Does it work for quizzes with a lot of questions?",
@@ -64,13 +71,16 @@ export default function TestGradeCalculator() {
   const [wrong, setWrong] = useState<number>(3);
   const [earned, setEarned] = useState<number>(43);
   const [totalPoints, setTotalPoints] = useState<number>(50);
+  const [scale, setScale] = useState<LetterScale>("plusminus");
+  const [decimals, setDecimals] = useState(2);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  const opts = { scale, decimals };
   const result = mode === "questions"
-    ? scoreFromQuestions(totalQuestions, wrong)
-    : scoreFromPoints(earned, totalPoints);
+    ? scoreFromQuestions(totalQuestions, wrong, opts)
+    : scoreFromPoints(earned, totalPoints, opts);
 
-  const chart = buildGradingChart(mode === "questions" ? totalQuestions : 0);
+  const chart = buildGradingChart(mode === "questions" ? totalQuestions : 0, 101, opts);
 
   const animatedPct = useCountUp(result.percentage);
   const flash = useHighlightOnChange(result.percentage, 950);
@@ -100,6 +110,7 @@ export default function TestGradeCalculator() {
         .tg-label { display: block; font-size: 0.72rem; font-weight: 600; color: #6b7280; margin-bottom: 6px; }
         .tg-input { height: 48px; font-size: 1.2rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
         .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .tg-opts { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 16px; }
 
         .quick-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
         .quick-btn {
@@ -214,9 +225,9 @@ export default function TestGradeCalculator() {
                         <Minus style={{ width: 16, height: 16 }} />
                       </button>
                       <NumInput
-                        id="wrong-q" inputMode="numeric" min="0" max={totalQuestions} step="1"
+                        id="wrong-q" inputMode="decimal" min="0" max={totalQuestions} step="0.5"
                         className="dc-input tg-input" style={{ minWidth: 0 }}
-                        value={wrong} integer
+                        value={wrong}
                         onValue={setWrong}
                       />
                       <button className="step-btn" onClick={() => stepWrong(1)} disabled={wrong >= totalQuestions} aria-label="One more wrong answer">
@@ -257,11 +268,29 @@ export default function TestGradeCalculator() {
               </div>
             )}
 
+            <div className="tg-opts">
+              <div>
+                <span className="tg-label" id="scale-lbl">Scale</span>
+                <div className="dc-seg" role="group" aria-labelledby="scale-lbl">
+                  <button className={scale === "plusminus" ? "on" : ""} onClick={() => setScale("plusminus")} aria-pressed={scale === "plusminus"}>A+, A, A-…</button>
+                  <button className={scale === "simple" ? "on" : ""} onClick={() => setScale("simple")} aria-pressed={scale === "simple"}>A–F</button>
+                </div>
+              </div>
+              <div>
+                <span className="tg-label" id="round-lbl">Round to</span>
+                <div className="dc-seg" role="group" aria-labelledby="round-lbl">
+                  {ROUNDING.map(r => (
+                    <button key={r.decimals} className={decimals === r.decimals ? "on" : ""} onClick={() => setDecimals(r.decimals)} aria-pressed={decimals === r.decimals}>{r.label}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             <div className={`dc-result ${flash}`} aria-live="polite">
               <div className="dc-res-top">
                 <div>
                   <p className="dc-res-label">Test score</p>
-                  <p className="dc-res-big">{animatedPct.toFixed(animatedPct % 1 === 0 ? 0 : 2)}<small>%</small></p>
+                  <p className="dc-res-big">{animatedPct.toFixed(result.percentage % 1 === 0 ? 0 : decimals)}<small>%</small></p>
                 </div>
                 <div className="dc-letter"><b>{result.letter}</b><span>letter grade</span></div>
               </div>

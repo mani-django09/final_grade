@@ -106,3 +106,25 @@ describe("buildGradingChart", () => {
     }
   });
 });
+
+describe("scoring options", () => {
+  it("accepts half a wrong answer", () => {
+    // RapidTables example idea: 25 questions, 2.5 wrong = 90%
+    expect(scoreFromQuestions(25, 2.5).percentage).toBe(90);
+  });
+
+  it("rounds to the chosen decimals and letters the rounded score", () => {
+    // 2 of 3 = 66.666…
+    expect(scoreFromQuestions(3, 1, { decimals: 0 }).percentage).toBe(67);
+    expect(scoreFromQuestions(3, 1, { decimals: 1 }).percentage).toBe(66.7);
+    // 92.6% rounds to 93 → A, not A-
+    expect(scoreFromPoints(92.6, 100, { decimals: 0 }).letter).toBe("A");
+  });
+
+  it("uses the plain A–F scale when asked", () => {
+    // 25 questions, 3 wrong = 88%: B+ on plus/minus, B on A–F
+    expect(scoreFromQuestions(25, 3).letter).toBe("B+");
+    expect(scoreFromQuestions(25, 3, { scale: "simple" }).letter).toBe("B");
+    expect(buildGradingChart(10, 101, { scale: "simple" })[1].letter).toBe("A");
+  });
+});

@@ -123,6 +123,14 @@
 .dc-note.warn { background: #fffbeb; border-color: #fde68a; }
 .dc-note.bad { background: #fef2f2; border-color: #fecaca; }
 
+/* Grade Calculator: include-row checkbox and target average */
+.gc-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gc-check { width: 18px; height: 18px; flex-shrink: 0; accent-color: #111; cursor: pointer; }
+.gc-target { display: grid; grid-template-columns: auto 120px; align-items: center; gap: 4px 12px; margin-bottom: 14px; }
+.gc-target label { font-size: 0.85rem; font-weight: 600; color: #111; }
+.gc-target label span { font-weight: 400; color: #6b7280; }
+.gc-target p { grid-column: 1 / -1; margin: 0; font-size: 0.75rem; color: #6b7280; }
+
 .dc-btn {
   width: 100%; height: 46px; border: none; border-radius: 10px; cursor: pointer;
   background: #111; color: #fff; font-size: 0.92rem; font-weight: 600;

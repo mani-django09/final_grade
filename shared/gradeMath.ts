@@ -61,8 +61,21 @@ export function projectCourseGrade(
   return Math.round(projected * 100) / 100;
 }
 
+/**
+ * Letter scales: the plus/minus one used across the site, or the plain
+ * A–F one many teachers mark tests with (A 90+, B 80+, C 70+, D 60+).
+ */
+export type LetterScale = "plusminus" | "simple";
+
 /** US letter grade for a percentage, matching the scale used across the site. */
-export function letterForPercentage(pct: number): string {
+export function letterForPercentage(pct: number, scale: LetterScale = "plusminus"): string {
+  if (scale === "simple") {
+    if (pct >= 90) return "A";
+    if (pct >= 80) return "B";
+    if (pct >= 70) return "C";
+    if (pct >= 60) return "D";
+    return "F";
+  }
   if (pct >= 93) return "A";
   if (pct >= 90) return "A-";
   if (pct >= 87) return "B+";
@@ -79,6 +92,18 @@ export function letterForPercentage(pct: number): string {
 
 /* ── Single test scoring ──────────────────────────────────── */
 
+/** How a test score is rounded and lettered. */
+export interface ScoreOptions {
+  /** Decimal places for the percentage: 0, 1 or 2. Default 2. */
+  decimals?: number;
+  scale?: LetterScale;
+}
+
+const roundTo = (n: number, decimals: number) => {
+  const f = 10 ** decimals;
+  return Math.round(n * f) / f;
+};
+
 export interface TestScore {
   percentage: number;
   letter: string;
@@ -92,14 +117,15 @@ export interface TestScore {
  * `wrong` is clamped into 0..total so a stray keystroke can't produce a
  * negative score or one above 100.
  */
-export function scoreFromQuestions(total: number, wrong: number): TestScore {
+export function scoreFromQuestions(total: number, wrong: number, opts: ScoreOptions = {}): TestScore {
   if (total <= 0) {
     return { percentage: 0, letter: "F", correct: 0, wrong: 0 };
   }
   const missed = Math.min(Math.max(wrong, 0), total);
   const correct = total - missed;
-  const percentage = Math.round((correct / total) * 10000) / 100;
-  return { percentage, letter: letterForPercentage(percentage), correct, wrong: missed };
+  // The letter comes from the rounded score, as it's printed on the paper.
+  const percentage = roundTo((correct / total) * 100, opts.decimals ?? 2);
+  return { percentage, letter: letterForPercentage(percentage, opts.scale), correct, wrong: missed };
 }
 
 /**
@@ -108,15 +134,15 @@ export function scoreFromQuestions(total: number, wrong: number): TestScore {
  * Earned points above the maximum are kept rather than clamped — extra credit
  * legitimately pushes a test above 100%.
  */
-export function scoreFromPoints(earned: number, total: number): TestScore {
+export function scoreFromPoints(earned: number, total: number, opts: ScoreOptions = {}): TestScore {
   if (total <= 0) {
     return { percentage: 0, letter: "F", correct: 0, wrong: 0 };
   }
   const got = Math.max(earned, 0);
-  const percentage = Math.round((got / total) * 10000) / 100;
+  const percentage = roundTo((got / total) * 100, opts.decimals ?? 2);
   return {
     percentage,
-    letter: letterForPercentage(percentage),
+    letter: letterForPercentage(percentage, opts.scale),
     correct: got,
     wrong: Math.max(total - got, 0),
   };
@@ -136,7 +162,7 @@ export interface ChartRow {
  * Above `maxRows` entries the chart steps through evenly instead of listing
  * every value, so a 500-question exam stays readable and doesn't bloat the DOM.
  */
-export function buildGradingChart(total: number, maxRows = 101): ChartRow[] {
+export function buildGradingChart(total: number, maxRows = 101, opts: ScoreOptions = {}): ChartRow[] {
   if (total <= 0) return [];
 
   const rowCount = total + 1; // 0 wrong through all wrong
@@ -144,13 +170,13 @@ export function buildGradingChart(total: number, maxRows = 101): ChartRow[] {
 
   const rows: ChartRow[] = [];
   for (let wrong = 0; wrong <= total; wrong += step) {
-    const { percentage, letter, correct } = scoreFromQuestions(total, wrong);
+    const { percentage, letter, correct } = scoreFromQuestions(total, wrong, opts);
     rows.push({ wrong, correct, percentage, letter });
   }
 
   // Stepping can skip the final row; the all-wrong case is worth showing.
   if (rows[rows.length - 1]?.wrong !== total) {
-    const { percentage, letter, correct } = scoreFromQuestions(total, total);
+    const { percentage, letter, correct } = scoreFromQuestions(total, total, opts);
     rows.push({ wrong: total, correct, percentage, letter });
   }
 
@@ -170,19 +196,22 @@ export const GRADE_POINTS: Readonly<Record<string, number>> = {
 
 export const GRADE_OPTIONS = Object.keys(GRADE_POINTS);
 
-export type CourseLevel = "regular" | "honors" | "ap";
+/** "college" is a dual-enrollment college class, weighted like AP. */
+export type CourseLevel = "regular" | "honors" | "ap" | "college";
 
 /** Extra grade points a weighted scale awards for harder course levels. */
 export const LEVEL_BONUS: Readonly<Record<CourseLevel, number>> = {
   regular: 0,
   honors: 0.5,
   ap: 1.0,
+  college: 1.0,
 };
 
 export const LEVEL_LABELS: Readonly<Record<CourseLevel, string>> = {
   regular: "Regular",
   honors: "Honors",
   ap: "AP / IB",
+  college: "College",
 };
 
 export interface GpaCourse {
@@ -347,4 +376,16 @@ export function calculateOverallGrade(
     weightedSum: Math.round(weightedSum * 100) / 100,
     totalWeight: Math.round(totalWeight * 100) / 100,
   };
+}
+
+/**
+ * Average a student needs on the rest of the course to finish at `target`,
+ * when `weightGraded` percent of it is graded at `currentAvg`. Null once the
+ * whole course is graded (nothing left to move it). Above 100 means out of
+ * reach; 0 or below means the target is already secured.
+ */
+export function gradeNeededForTarget(currentAvg: number, weightGraded: number, target: number): number | null {
+  if (weightGraded >= 100) return null;
+  const needed = (100 * target - currentAvg * weightGraded) / (100 - weightGraded);
+  return Math.round(needed * 100) / 100;
 }
