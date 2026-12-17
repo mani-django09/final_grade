@@ -899,18 +899,18 @@ export default function Home() {
         .c-clean .c-panel-title { color: #111; font-size: 1.05rem; font-weight: 700; margin: 0 0 16px; letter-spacing: -0.01em; }
         .c-clean .input-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
         .c-clean .premium-label {
-          color: #6b7280; font-size: 0.72rem; font-weight: 600; text-transform: none;
+          color: #6b7280; font-size: 0.8rem; font-weight: 400; text-transform: none;
           letter-spacing: 0; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .c-clean .premium-input {
-          height: 46px; background: #f9fafb; color: #111; border: 1px solid #e5e7eb; border-radius: 10px;
-          font-size: 1.1rem; font-weight: 700; padding: 0 28px 0 12px; font-variant-numeric: tabular-nums;
+          height: 40px; background: #fff; color: #111; border: 1px solid #d1d5db; border-radius: 8px;
+          font-size: 1rem; font-weight: 500; padding: 0 26px 0 10px; font-variant-numeric: tabular-nums;
         }
-        .c-clean .premium-input:hover:not(:focus) { background: #fff; border-color: #d1d5db; }
+        .c-clean .premium-input:hover:not(:focus) { background: #fff; border-color: #9ca3af; }
         .c-clean .premium-input:focus { background: #fff; border-color: #111; box-shadow: 0 0 0 3px rgba(17,17,17,0.08); }
         .c-clean .input-suffix {
           position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
-          color: #9ca3af; font-weight: 600; font-size: 0.85rem; pointer-events: none;
+          color: #6b7280; font-weight: 400; font-size: 0.85rem; pointer-events: none;
         }
         .c-clean .input-help { color: #6b7280; font-size: 0.74rem; line-height: 1.45; margin: 8px 0 14px; }
         .fg-seg { display: inline-flex; background: #f3f4f6; border-radius: 10px; padding: 3px; gap: 2px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -918,12 +918,12 @@ export default function Home() {
         .fg-seg button:hover:not(.on) { color: #111; background: #e5e7eb; }
         .fg-seg button.on { background: #111; color: #fff; }
         .fg-parts { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #eeeeec; }
-        .fg-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 32px; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .fg-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 30px; gap: 8px; align-items: center; margin-bottom: 6px; }
         .fg-head { margin-bottom: 6px; }
-        .fg-head span { color: #6b7280; font-size: 0.72rem; font-weight: 600; }
-        .c-clean .fg-row .premium-input { height: 40px; font-size: 0.95rem; }
-        .c-clean .fg-row .fg-name { font-weight: 500; padding-right: 10px; }
-        .fg-del { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; color: #6b7280; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .fg-head span { color: #6b7280; font-size: 0.8rem; font-weight: 400; }
+        .c-clean .fg-row .fg-name { font-weight: 400; padding-right: 10px; }
+        .fg-del { width: 30px; height: 30px; border-radius: 6px; border: none; background: none; color: #9ca3af; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .fg-del:hover:not(:disabled) { background: #f3f4f6; color: #111; }
         .fg-del:disabled { opacity: 0.35; cursor: not-allowed; }
         .fg-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
         .fg-add { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px dashed #d1d5db; background: #fff; color: #374151; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
@@ -932,7 +932,7 @@ export default function Home() {
         .fg-avg b { color: #111; font-variant-numeric: tabular-nums; }
         .c-clean .input-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         .c-clean .calc-btn {
-          height: 46px; border-radius: 10px; font-size: 0.92rem; font-weight: 600; letter-spacing: 0;
+          height: 42px; border-radius: 8px; font-size: 0.92rem; font-weight: 600; letter-spacing: 0;
           background: #111; box-shadow: none;
         }
         .c-clean .calc-btn::before { display: none; }
@@ -980,7 +980,7 @@ export default function Home() {
           .c-clean .input-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
           .c-clean .premium-input { font-size: 1rem; padding: 0 22px 0 10px; }
           .c-clean .input-suffix { right: 8px; }
-          .fg-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px; }
+          .fg-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px; }
           .fg-row .fg-name, .fg-head span:first-child { display: none; }
         }
       `}</style>

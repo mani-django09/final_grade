@@ -44,12 +44,12 @@
 /* Clean white card, matching the homepage calculator. */
 .dc-panel {
   position: relative; overflow: hidden; max-width: 1100px; margin: 0 auto;
-  border-radius: 20px; padding: 26px 28px; color: #111;
+  border-radius: 16px; padding: 20px 22px; color: #111;
   background: #fff; border: 1px solid #e7e5e4;
   box-shadow: 0 1px 2px rgba(17,17,17,0.04), 0 12px 32px -12px rgba(17,17,17,0.12);
 }
 .dc-panel > * { position: relative; }
-.dc-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.dc-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .dc-panel-title { font-size: 1.1rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; color: #111; }
 .dc-hint { font-size: 0.76rem; color: #6b7280; margin: 8px 0 0; line-height: 1.45; }
 
@@ -62,54 +62,47 @@
 .dc-seg button:hover:not(.on) { color: #111; background: #e5e7eb; }
 .dc-seg button.on { background: #111; color: #fff; }
 
-.dc-col-head { font-size: 0.72rem; font-weight: 600; color: #6b7280; }
-.dc-row {
-  background: #fafaf9; border: 1px solid #eeeeec;
-  border-radius: 12px; padding: 10px 12px; transition: background 0.15s, border-color 0.15s;
-  animation: dcRowIn 0.25s ease both;
-}
-.dc-row:hover, .dc-row:focus-within { background: #f5f5f4; border-color: #e7e5e4; }
+/* Compact, form-like rows (RapidTables style): no card behind each row,
+   just the inputs on a line, with plain grey column labels above. */
+.dc-col-head { font-size: 0.8rem; font-weight: 400; color: #6b7280; }
+.dc-col-heads { padding: 0 0 6px !important; }
+.dc-row { animation: dcRowIn 0.25s ease both; }
 @keyframes dcRowIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 .dc-input, .dc-select {
-  height: 44px; width: 100%; background: #fff; color: #111;
-  border: 1px solid #e5e7eb; border-radius: 10px; outline: none;
-  font-size: 0.95rem; font-weight: 600; padding: 0 12px; font-variant-numeric: tabular-nums;
+  height: 40px; width: 100%; background: #fff; color: #111;
+  border: 1px solid #d1d5db; border-radius: 8px; outline: none;
+  font-size: 1rem; font-weight: 400; padding: 0 10px; font-variant-numeric: tabular-nums;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
-.dc-input::placeholder { color: #a3a3a3; font-weight: 500; }
-.dc-input:hover:not(:focus), .dc-select:hover:not(:focus) { border-color: #d1d5db; }
+.dc-input::placeholder { color: #a3a3a3; font-weight: 400; }
+.dc-input:hover:not(:focus), .dc-select:hover:not(:focus) { border-color: #9ca3af; }
 .dc-input:focus, .dc-select:focus { border-color: #111; box-shadow: 0 0 0 3px rgba(17,17,17,0.08); }
 .dc-select {
   appearance: none; cursor: pointer; padding-right: 32px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   background-position: right 8px center; background-repeat: no-repeat; background-size: 1.2em;
 }
-.dc-suffix { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 0.8rem; font-weight: 600; pointer-events: none; }
+.dc-suffix { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #6b7280; font-size: 0.85rem; font-weight: 400; pointer-events: none; }
 
 .dc-del {
-  height: 36px; width: 36px; border-radius: 8px; border: none; background: none;
+  height: 30px; width: 30px; border-radius: 6px; border: none; background: none;
   display: flex; align-items: center; justify-content: center;
   color: #9ca3af; cursor: pointer; transition: background 0.15s, color 0.15s;
 }
 .dc-del:hover:not(:disabled) { background: #f3f4f6; color: #111; }
 .dc-del:disabled { opacity: 0.35; cursor: not-allowed; }
-/* Hover-to-reveal only where hover exists — touch users must always see it. */
-@media (hover: hover) {
-  .dc-del { opacity: 0; }
-  .dc-row:hover .dc-del, .dc-row:focus-within .dc-del { opacity: 1; }
-}
 
-.dc-actions { display: flex; gap: 8px; margin: 12px 0 16px; }
+.dc-actions { display: flex; gap: 8px; margin: 10px 0 14px; }
 .dc-add {
-  flex: 1; border: 1px dashed #d1d5db; border-radius: 10px; padding: 10px;
+  flex: 1; border: 1px dashed #d1d5db; border-radius: 8px; padding: 8px;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   font-size: 0.85rem; font-weight: 600; color: #374151; background: none; cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
 .dc-add:hover { background: #f9fafb; border-color: #9ca3af; }
 .dc-clear {
-  padding: 10px 16px; border-radius: 10px; border: 1px solid #e5e7eb; cursor: pointer;
+  padding: 8px 14px; border-radius: 8px; border: 1px solid #e5e7eb; cursor: pointer;
   font-size: 0.85rem; font-weight: 600; color: #374151; background: #fff;
   transition: background 0.15s, border-color 0.15s;
 }
@@ -126,10 +119,10 @@
 /* Grade Calculator: include-row checkbox and target average */
 .gc-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .gc-check { width: 18px; height: 18px; flex-shrink: 0; accent-color: #111; cursor: pointer; }
-.gc-target { display: grid; grid-template-columns: auto 120px; align-items: center; gap: 4px 12px; margin-bottom: 14px; }
+.gc-target { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 14px; }
 .gc-target label { font-size: 0.85rem; font-weight: 600; color: #111; }
 .gc-target label span { font-weight: 400; color: #6b7280; }
-.gc-target p { grid-column: 1 / -1; margin: 0; font-size: 0.75rem; color: #6b7280; }
+.gc-target p { flex-basis: 100%; margin: 0; font-size: 0.75rem; color: #6b7280; }
 
 .dc-btn {
   width: 100%; height: 46px; border: none; border-radius: 10px; cursor: pointer;
@@ -255,15 +248,16 @@
   .dc-h1 { font-size: 2.6rem; }
   .dc-h2 { font-size: 1.9rem; }
   .dc-sec { padding: 64px 16px; }
-  .dc-panel { padding: 18px 16px; border-radius: 18px; }
+  .dc-panel { padding: 16px 14px; border-radius: 14px; }
   .dc-tile { padding: 12px 14px; }
   .dc-tile b { font-size: 1.25rem; }
   .dc-col-heads { display: none !important; }
   .dc-row-grid { grid-template-columns: var(--sm-cols, 1fr 1fr) !important; gap: 8px !important; }
-  .dc-row-grid .dc-input, .dc-row-grid .dc-select { font-size: 0.88rem; padding-left: 10px; }
+  .dc-row-grid .dc-input, .dc-row-grid .dc-select { font-size: 0.95rem; padding-left: 8px; }
   .dc-row-grid .dc-select { padding-right: 24px; background-position: right 4px center; }
   .dc-row-grid .dc-del { width: 30px; }
-  .dc-row { padding: 10px; }
+  /* Rows wrap onto two lines on phones, so a hairline keeps each one together. */
+  .dc-row { padding-bottom: 8px; border-bottom: 1px solid #f0efed; }
   .dc-row-grid .dc-full { grid-column: 1 / -1; }
   .dc-row-grid .dc-hide-sm { display: none !important; }
   .dc-res-big { font-size: 2.1rem; }

@@ -156,7 +156,7 @@ export default function GradeCalculator() {
           </div>
 
           <div className="dc-col-heads" style={{ display: "grid", gridTemplateColumns: gridCols, gap: 10, padding: "0 14px 8px" }}>
-            <span className="dc-col-head">Assignment</span>
+            <span className="dc-col-head" style={{ paddingLeft: 26 }}>Assignment</span>
             {gradeType === "points" ? <><span className="dc-col-head">Earned</span><span className="dc-col-head">Out of</span></> : <span className="dc-col-head">Grade</span>}
             <span className="dc-col-head">Weight %</span>
             <span />
