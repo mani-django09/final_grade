@@ -27,7 +27,7 @@ export default function CalcPage({ path, title, lead, related, toc, headerPage, 
   /** The H1, which carries the page's target keyword. */
   title: string;
   lead: ReactNode;
-  /** Paths of related calculators shown as pills after this page's own. */
+  /** Paths of related calculators shown as pills after this page's own; empty for none. */
   related: string[];
   toc: TocItem[];
   headerPage?: HeaderPage;
@@ -50,11 +50,13 @@ export default function CalcPage({ path, title, lead, related, toc, headerPage, 
           {crumbs}
           <h1 className="fgc-h1">{title}</h1>
           <p className="fgc-lead">{lead}</p>
-          <nav className="fgc-pills" aria-label="Related calculators">
-            {[path, ...related].map(href => (
-              <Link key={href} href={href} className={`fgc-pill${href === path ? " on" : ""}`}>{pillLabel(href)}</Link>
-            ))}
-          </nav>
+          {related.length > 0 && (
+            <nav className="fgc-pills" aria-label="Related calculators">
+              {[path, ...related].map(href => (
+                <Link key={href} href={href} className={`fgc-pill${href === path ? " on" : ""}`}>{pillLabel(href)}</Link>
+              ))}
+            </nav>
+          )}
           {children}
         </main>
 

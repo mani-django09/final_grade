@@ -1,171 +1,118 @@
 import { Link } from "wouter";
-import { Calculator, Shield, GraduationCap, ArrowRight, Zap, BookOpen } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import CalcPage from "@/components/CalcPage";
 import { useSeo } from "@/hooks/useSeo";
+
+const SITE = "https://finalgradecalculators.us";
+
+const TOOLS: { href: string; name: string; question: string }[] = [
+  { href: "/", name: "Final Grade Calculator", question: "What score do I need on my final exam to finish with the grade I want?" },
+  { href: "/grade-calculator", name: "Grade Calculator", question: "What's my grade in this class right now, given my assignments and their weights?" },
+  { href: "/test-grade-calculator", name: "Test Grade Calculator", question: "What percentage and letter grade is this test, and what's the chart for the whole class set?" },
+  { href: "/gpa-calculator", name: "GPA Calculator", question: "What's my GPA for this term, weighted or unweighted?" },
+  { href: "/high-school-gpa-calculator", name: "High School GPA Calculator", question: "What's my GPA across 9th to 12th grade?" },
+  { href: "/weighted-gpa-calculator", name: "Weighted GPA Calculator", question: "How much do my Honors and AP classes add to my GPA?" },
+  { href: "/cumulative-gpa-calculator", name: "Cumulative GPA Calculator", question: "What's my overall GPA, and what do I need next term to reach a target?" },
+  { href: "/ap-score-calculator", name: "AP Score Calculator", question: "What 1–5 score is my AP practice exam likely to get?" },
+  { href: "/sat-score-calculator", name: "SAT Score Calculator", question: "What would my digital SAT practice test score be?" },
+];
 
 export default function AboutUs() {
   useSeo({
-    title: "About Us – Free Grade Calculators for Students",
-    description: "Learn about FinalGradeCalculators.us — free, accurate grade calculators built to help students plan smarter, track progress, and hit their academic goals.",
+    title: "About FinalGradeCalculators.us – Free Grade and GPA Calculators",
+    description: "Who FinalGradeCalculators.us is for, the calculators it offers, how the formulas are checked and how the site stays free. No account, and your grades never leave your browser.",
     path: "/about",
   });
 
-
   return (
-    <div style={{ fontFamily: "'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif", minHeight: "100vh", background: "#f8fafc" }}>
-      <style>{`
-        * { box-sizing: border-box; }
+    <CalcPage
+      path="/about"
+      title="About FinalGradeCalculators.us"
+      lead={<>Free calculators for the grade questions that come up every term: what you need on a final, where you
+        stand in a class, and what your GPA really is. No account, and the numbers you type never leave your browser.</>}
+      related={[]}
+      toc={[
+        { id: "why", label: "Why this site exists" },
+        { id: "tools", label: "The calculators" },
+        { id: "accuracy", label: "How the math is checked" },
+        { id: "privacy", label: "Your data" },
+        { id: "free", label: "How it stays free" },
+        { id: "feedback", label: "Feedback and corrections" },
+      ]}
+      schema={[{
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        name: "About FinalGradeCalculators.us",
+        url: `${SITE}/about`,
+        about: { "@type": "Organization", name: "FinalGradeCalculators.us", url: SITE, email: "contact@finalgradecalculators.us" },
+      }]}
+    >
+      <h2 id="why">Why this site exists</h2>
+      <p>
+        Most grade questions come down to a weighted average, and a weighted average is easy to get wrong at midnight
+        before an exam. Did you divide by the right total? Does the 5% homework category matter? Is that 92 an A or an A-
+        at your school? FinalGradeCalculators.us does that arithmetic for you and shows the formula behind every answer,
+        so you can check it, learn it, and trust it.
+      </p>
+      <p>
+        The site is built for high school and college students first, and it's just as useful for parents checking a
+        report card and teachers marking a stack of tests.
+      </p>
 
-        .ab-hero { position: relative; padding: 72px 24px 64px; overflow: hidden;
-          background: linear-gradient(145deg,#060812 0%,#0e0c2a 35%,#0a1a3a 65%,#060d1f 100%); }
-        .ab-orb-1 { position:absolute; top:-160px; right:-80px; width:600px; height:600px; border-radius:50%;
-          background:radial-gradient(circle,rgba(99,102,241,0.18) 0%,transparent 65%); pointer-events:none; }
-        .ab-orb-2 { position:absolute; bottom:-120px; left:-60px; width:420px; height:420px; border-radius:50%;
-          background:radial-gradient(circle,rgba(56,189,248,0.11) 0%,transparent 65%); pointer-events:none; }
-
-        .pill {
-          display:inline-flex; align-items:center; gap:6px;
-          background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.2);
-          border-radius:100px; padding:5px 14px; color:#6366f1;
-          font-size:0.75rem; font-weight:600; letter-spacing:0.06em;
-          text-transform:uppercase; margin-bottom:14px;
-        }
-        .pill-dark { background:rgba(99,102,241,0.12); border-color:rgba(99,102,241,0.3); color:#a5b4fc; }
-
-        .sec-h2 { font-size:2.2rem; font-weight:900; color:#0f172a; letter-spacing:-0.025em; margin:0 0 14px; }
-        .sec-h2-dark { font-size:2.2rem; font-weight:900; color:white; letter-spacing:-0.025em; margin:0 0 14px; }
-
-        .principle-card {
-          background:white; border:1px solid #e2e8f0; border-radius:20px; overflow:hidden;
-          transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
-        }
-        .principle-card:hover { transform:translateY(-6px); border-color:#c7d2fe; box-shadow:0 20px 48px rgba(99,102,241,0.14); }
-
-        .formula-note {
-          background:white; border:1px solid #e2e8f0; border-radius:20px;
-          padding:32px; box-shadow:0 4px 16px rgba(0,0,0,0.04);
-        }
-        .formula-code {
-          background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;
-          padding:14px 18px; font-family:'SF Mono','Fira Code',monospace;
-          font-size:0.85rem; color:#334155; text-align:center; font-weight:600;
-        }
-
-        .cta-wrap {
-          position:relative; overflow:hidden;
-          background:linear-gradient(145deg,#060812 0%,#0d0b28 50%,#060d1f 100%);
-          padding:90px 24px;
-        }
-        .cta-wrap::before { content:''; position:absolute; inset:0;
-          background:radial-gradient(ellipse at 50% 50%,rgba(99,102,241,0.15) 0%,transparent 65%); }
-        .cta-btn {
-          display:inline-flex; align-items:center; gap:10px;
-          background:white; color:#4f46e5; font-weight:800; font-size:1rem;
-          padding:16px 32px; border-radius:14px; border:none; cursor:pointer;
-          transition:all 0.25s; box-shadow:0 12px 40px rgba(0,0,0,0.4);
-        }
-        .cta-btn:hover { transform:translateY(-3px); box-shadow:0 20px 56px rgba(0,0,0,0.5); }
-        .cta-btn-outline {
-          display:inline-flex; align-items:center; gap:10px;
-          background:rgba(255,255,255,0.06); color:white; font-weight:700; font-size:1rem;
-          padding:16px 32px; border-radius:14px; border:1px solid rgba(255,255,255,0.18); cursor:pointer;
-          transition:all 0.25s;
-        }
-        .cta-btn-outline:hover { background:rgba(255,255,255,0.1); }
-
-        @media (max-width:640px) {
-          .ab-hero h1 { font-size:2.2rem !important; }
-          .sec-h2, .sec-h2-dark { font-size:1.7rem !important; }
-        }
-      `}</style>
-
-      <Header />
-
-      {/* ═════════════ HERO ═════════════ */}
-      <section className="ab-hero">
-        <div className="ab-orb-1" /><div className="ab-orb-2" />
-        <div style={{ maxWidth: 760, margin: "0 auto", textAlign: "center", position: "relative", zIndex: 1 }}>
-          <div className="pill pill-dark"><GraduationCap style={{ width: 12, height: 12 }} />About</div>
-          <h1 style={{ fontSize: "3rem", fontWeight: 900, color: "white", lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
-            Grade math, done right
-          </h1>
-          <p style={{ color: "rgba(255,255,255,0.55)", fontSize: "1.1rem", lineHeight: 1.65, maxWidth: 560, margin: "0 auto" }}>
-            FinalGradeCalculators.us runs the same weighted-average formulas your professors use — no account, no ads, no data collection. Just the number you need.
-          </p>
-        </div>
-      </section>
-
-      {/* ═════════════ WHAT THE SITE DOES ═════════════ */}
-      <section style={{ padding: "90px 24px", background: "white" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 48 }}>
-            <div className="pill"><Calculator style={{ width: 12, height: 12 }} />What's here</div>
-            <h2 className="sec-h2">Four calculators, one job each</h2>
-            <p style={{ color: "#64748b", fontSize: "1.05rem", maxWidth: 480, margin: "0 auto" }}>
-              Each tool answers one specific question — pick the one that matches what you're actually asking.
-            </p>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 20 }}>
-            {[
-              { grad: "linear-gradient(135deg,#6366f1,#4f46e5)", icon: <Zap style={{ width: 22, height: 22, color: "white" }} />, title: "Final Grade Calculator", desc: "What score do you need on your final to hit a target course grade?" },
-              { grad: "linear-gradient(135deg,#0ea5e9,#0284c7)", icon: <Calculator style={{ width: 22, height: 22, color: "white" }} />, title: "Grade Calculator", desc: "What's your current grade across all your graded assignments?" },
-              { grad: "linear-gradient(135deg,#10b981,#059669)", icon: <GraduationCap style={{ width: 22, height: 22, color: "white" }} />, title: "GPA Calculator", desc: "What's your weighted, unweighted, or cumulative GPA?" },
-              { grad: "linear-gradient(135deg,#f59e0b,#d97706)", icon: <BookOpen style={{ width: 22, height: 22, color: "white" }} />, title: "Test Grade Calculator", desc: "What did you score on one test, and what's the grading chart for it?" },
-            ].map((f, i) => (
-              <div key={i} className="principle-card">
-                <div style={{ height: 5, background: f.grad }} />
-                <div style={{ padding: 24 }}>
-                  <div style={{ background: f.grad, width: 46, height: 46, borderRadius: 13, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>{f.icon}</div>
-                  <h3 style={{ fontWeight: 700, fontSize: "1rem", color: "#0f172a", margin: "0 0 8px" }}>{f.title}</h3>
-                  <p style={{ color: "#64748b", fontSize: "0.875rem", lineHeight: 1.65, margin: 0 }}>{f.desc}</p>
-                </div>
-              </div>
+      <h2 id="tools">The calculators</h2>
+      <p>Each tool answers one question. Pick the one that matches what you're asking:</p>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Calculator</th><th>The question it answers</th></tr></thead>
+          <tbody>
+            {TOOLS.map(t => (
+              <tr key={t.href}><td><Link href={t.href}>{t.name}</Link></td><td>{t.question}</td></tr>
             ))}
-          </div>
-        </div>
-      </section>
+          </tbody>
+        </table>
+      </div>
 
-      {/* ═════════════ HOW IT'S BUILT ═════════════ */}
-      <section style={{ padding: "90px 24px", background: "#f8fafc" }}>
-        <div style={{ maxWidth: 700, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 40 }}>
-            <div className="pill"><Shield style={{ width: 12, height: 12 }} />How it works</div>
-            <h2 className="sec-h2">No account, no server, no catch</h2>
-          </div>
-          <div className="formula-note">
-            <p style={{ color: "#475569", lineHeight: 1.8, marginBottom: 20, fontSize: "0.95rem" }}>
-              Every calculation on this site runs in your browser using standard weighted-average math — the same formula printed in most syllabi:
-            </p>
-            <div className="formula-code" style={{ marginBottom: 20 }}>
-              Grade = Σ(score × weight) ÷ Σ(weight)
-            </div>
-            <p style={{ color: "#475569", lineHeight: 1.8, margin: 0, fontSize: "0.95rem" }}>
-              Nothing you type gets sent to a server or stored anywhere — refresh the page and it's gone. That's covered in more detail on the <a href="/privacy" style={{ color: "#4f46e5", fontWeight: 600 }}>privacy page</a>.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h2 id="accuracy">How the math is checked</h2>
+      <p>
+        Every calculator uses the standard formula for its job, and each page writes that formula out with worked
+        examples you can follow by hand. Most of them come back to the same weighted average:
+      </p>
+      <div className="fgc-formula">
+        Grade = (g₁ × w₁ + g₂ × w₂ + … + gₙ × wₙ) ÷ (w₁ + w₂ + … + wₙ)
+        <small>g = each grade · w = its weight (or credit hours, for GPA)</small>
+      </div>
+      <ul>
+        <li><strong>Shared code:</strong> the grade, GPA and test-score math lives in one place, so every page that uses a formula gets the same answer.</li>
+        <li><strong>Automated tests:</strong> the formulas are covered by automated tests with known answers, so a change that breaks the math gets caught.</li>
+        <li><strong>Worked examples:</strong> the numbers in each article are checked against the calculator itself, so the page and the tool always agree.</li>
+        <li><strong>Stated assumptions:</strong> where schools differ, such as letter-grade cut-offs or Honors bonuses, the page says which scale it uses and lets you change it where it can.</li>
+      </ul>
+      <p>
+        Two calculators are estimates by nature. The AP and SAT score calculators rely on scoring tables that College
+        Board doesn't fully publish, and their pages say so next to the result.
+      </p>
 
-      {/* ═════════════ CTA ═════════════ */}
-      <section className="cta-wrap">
-        <div style={{ maxWidth: 700, margin: "0 auto", textAlign: "center", position: "relative", zIndex: 1 }}>
-          <h2 className="sec-h2-dark">Ready to calculate?</h2>
-          <p style={{ color: "rgba(255,255,255,0.45)", fontSize: "1.05rem", maxWidth: 460, margin: "0 auto 32px", lineHeight: 1.65 }}>
-            Pick the calculator that matches your question.
-          </p>
-          <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/" className="cta-btn">
-              Final Grade Calculator<ArrowRight style={{ width: 16, height: 16 }} />
-            </Link>
-            <Link href="/gpa-calculator" className="cta-btn-outline">
-              GPA Calculator
-            </Link>
-          </div>
-        </div>
-      </section>
+      <h2 id="privacy">Your data</h2>
+      <p>
+        Every calculation runs in your browser. The grades, weights and course names you type are not sent to our server
+        or saved anywhere, so refreshing the page clears them. The site doesn't ask for an account, a name or an email
+        address. We do measure how the site is used, through Google Analytics and our own privacy-friendly page
+        statistics, and ads are served by Google AdSense. The <Link href="/privacy">privacy policy</Link> explains
+        exactly what that involves and how to opt out.
+      </p>
 
-      <Footer />
-    </div>
+      <h2 id="free">How it stays free</h2>
+      <p>
+        The calculators are free to use, with no sign-up, no paywalled features and no limit on how often you use them.
+        Ads shown by Google AdSense cover the cost of running the site. Ads never change a result, and advertisers never
+        see the numbers you type.
+      </p>
+
+      <h2 id="feedback">Feedback and corrections</h2>
+      <p>
+        If a result looks wrong, a page is unclear, or there's a calculator you wish existed, we want to hear about it. A
+        wrong number is treated as the most urgent kind of bug. Write to us through the <Link href="/contact">contact
+        page</Link> and include the numbers you entered, so we can reproduce it.
+      </p>
+    </CalcPage>
   );
 }
