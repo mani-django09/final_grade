@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { Plus, X } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import NumInput from "@/components/NumInput";
-import { FaqSection, GpaBreadcrumb, GpaSchema, GpaToolLinks, type Faq } from "@/components/GpaShared";
+import { GpaBreadcrumb, gpaSchemas, type Faq } from "@/components/GpaShared";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
@@ -12,7 +10,7 @@ import {
   calculateGpa, gradePointsFor, GRADE_OPTIONS, LEVEL_LABELS,
   type CourseLevel, type GpaCourse,
 } from "@shared/gradeMath";
-import "@/styles/design-c.css";
+import CalcPage, { FaqList, appSchema, faqSchema } from "@/components/CalcPage";
 
 const PATH = "/weighted-gpa-calculator";
 
@@ -89,7 +87,23 @@ export default function WeightedGpaCalculator() {
   const smCols = "1.05fr 1.2fr 0.75fr 30px";
 
   return (
-    <div className="dc-page">
+    <CalcPage
+      path="/weighted-gpa-calculator"
+      title="Weighted GPA Calculator"
+      headerPage="gpa-calculator"
+      crumbs={<GpaBreadcrumb name="Weighted GPA Calculator" />}
+      lead={<>Mark each class as Regular, Honors or AP/IB, set the bonus your school gives, and the weighted GPA calculator
+        shows your weighted GPA next to your unweighted one, so you can see exactly what your harder classes add.</>}
+      related={["/gpa-calculator", "/high-school-gpa-calculator", "/ap-score-calculator"]}
+      toc={[
+        { id: "calculator", label: "Weighted GPA calculator" },
+        { id: "formula", label: "How weighted GPA works" },
+        { id: "examples", label: "Worked examples" },
+        { id: "systems", label: "School weighting systems" },
+        { id: "faq", label: "FAQ" },
+      ]}
+      schema={gpaSchemas("Weighted GPA Calculator", "Calculate weighted GPA with custom Honors, AP and IB bonus points.", PATH, faqs)}
+    >
       <style>{`
         .wg-pts { display: inline-block; text-align: center; border-radius: 10px; padding: 9px 0; font-size: 0.82rem; font-weight: 700; color: #713f12; background: #fef9c3; font-variant-numeric: tabular-nums; }
         .wg-pts.empty { color: #9ca3af; background: #f3f4f6; font-weight: 600; }
@@ -98,25 +112,7 @@ export default function WeightedGpaCalculator() {
         @media (max-width: 720px) { .wg-pts { display: none !important; } .wg-set { grid-template-columns: 1fr 1fr; } .wg-set > :first-child { grid-column: 1 / -1; } }
       `}</style>
 
-      <GpaSchema name="Weighted GPA Calculator" description="Calculate weighted GPA with custom Honors, AP and IB bonus points." path={PATH} faqs={faqs} />
-      <Header activePage="gpa-calculator" />
-
-      <section className="dc-hero">
-        <GpaBreadcrumb name="Weighted GPA Calculator" />
-        <div className="dc-intro">
-          <div>
-            <span className="dc-tag">Weighted GPA Calculator</span>
-            <h1 className="dc-h1">See what your <u>AP classes</u> are worth</h1>
-            <p className="dc-sub">Mark each class as Regular, Honors or AP/IB, set the bonus your school uses, and see your weighted GPA next to the boost your harder classes give you.</p>
-          </div>
-          <div className="dc-tiles">
-            <div className="dc-tile"><b>5.0</b><span>weighted scale</span></div>
-            <div className="dc-tile"><b>Custom</b><span>bonus per course type</span></div>
-            <div className="dc-tile"><b>+Boost</b><span>vs. unweighted</span></div>
-            <div className="dc-tile"><b>100%</b><span>always free</span></div>
-          </div>
-        </div>
-
+      <section id="calculator" style={{ scrollMarginTop: 80 }}>
         <div className="dc-panel">
           <div className="dc-panel-head">
             <h2 className="dc-panel-title">Your school's weighting</h2>
@@ -209,57 +205,63 @@ export default function WeightedGpaCalculator() {
             <div className="dc-empty">Pick a grade for at least one class to see your weighted GPA.</div>
           )}
         </div>
-
-        <p className="dc-micro">🔒 Nothing stored · Everything is calculated in your browser</p>
+        <p className="dc-micro">Nothing is stored. Everything is worked out in your browser.</p>
       </section>
 
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">Weighted vs unweighted</span>
-            <h2 className="dc-h2">Same grades, <u>two GPAs</u></h2>
-            <p className="dc-lead">Here's how one student's schedule scores on each scale.</p>
-          </div>
-          <div className="dc-card dc-table-wrap" style={{ padding: 20 }}>
-            <table className="dc-table">
-              <thead><tr><th>Class</th><th>Grade</th><th>Unweighted</th><th>Weighted</th></tr></thead>
-              <tbody>
-                <tr><td>AP Calculus</td><td>B+</td><td>3.3</td><td>4.3</td></tr>
-                <tr><td>AP Biology</td><td>A-</td><td>3.7</td><td>4.7</td></tr>
-                <tr><td>Honors English</td><td>A</td><td>4.0</td><td>4.5</td></tr>
-                <tr><td>Spanish III</td><td>B</td><td>3.0</td><td>3.0</td></tr>
-                <tr><td>US History</td><td>A</td><td>4.0</td><td>4.0</td></tr>
-                <tr><td>GPA (1 credit each)</td><td>—</td><td>3.60</td><td>4.10</td></tr>
-              </tbody>
-            </table>
-            <p style={{ fontSize: "0.85rem", marginTop: 14 }}>
-              The weighted GPA is half a point higher purely because three of the five classes are advanced. On a transcript, that's the difference between "a B+ student" and "a B+ student in a demanding schedule."
-            </p>
-            <p style={{ fontSize: "0.85rem", marginTop: 10 }}>
-              Taking the AP exam too? Use the <Link href="/ap-score-calculator" style={{ fontWeight: 800, color: "#4f46e5" }}>AP score calculator</Link> to estimate your 1–5 score from a practice test.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h2 id="formula">How a weighted GPA is calculated</h2>
+      <p>
+        A weighted GPA starts from the normal 4.0 scale and adds a bonus for advanced classes before averaging. With the
+        common 5.0 scale, Honors earns +0.5 and AP or IB earns +1.0, so an A in AP Biology counts as 5.0 instead of 4.0.
+      </p>
+      <div className="fgc-formula">
+        Weighted GPA = Σ ((grade points + bonus) × credits) ÷ Σ credits
+        <small>bonus = 0 for regular classes, usually 0.5 for Honors and 1.0 for AP / IB</small>
+      </div>
+      <p>An F gets no bonus. A harder class can raise good grades, but it never turns a failing grade into points.</p>
 
-      <section className="dc-sec cream">
-        <div style={{ maxWidth: 1060, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">Weighting systems</span>
-            <h2 className="dc-h2">Not every school weights <u>the same</u></h2>
-            <p className="dc-lead">Find your school's rule in the student handbook, then set the bonuses above to match.</p>
-          </div>
-          <div className="dc-grid3">
-            <div className="dc-card"><h3>Standard 5.0 scale</h3><p>Honors +0.5, AP and IB +1.0. The most common setup in US public high schools, and this calculator's default.</p></div>
-            <div className="dc-card"><h3>Flat +1.0</h3><p>Every advanced class, Honors included, earns a full extra point. Common at schools that offer few AP courses.</p></div>
-            <div className="dc-card"><h3>Capped weighting</h3><p>Some schools weight only a set number of classes, or only grades of C and above. Enter extra classes as Regular to mirror a cap.</p></div>
-          </div>
-        </div>
-      </section>
+      <h3 id="examples">Example: one schedule, two GPAs</h3>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Class</th><th>Grade</th><th>Unweighted</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>AP Calculus</td><td>B+</td><td>3.3</td><td>4.3</td></tr>
+            <tr><td>AP Biology</td><td>A-</td><td>3.7</td><td>4.7</td></tr>
+            <tr><td>Honors English</td><td>A</td><td>4.0</td><td>4.5</td></tr>
+            <tr><td>Spanish III</td><td>B</td><td>3.0</td><td>3.0</td></tr>
+            <tr><td>US History</td><td>A</td><td>4.0</td><td>4.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="fgc-steps">
+        <p>Unweighted: (3.3 + 3.7 + 4.0 + 3.0 + 4.0) ÷ 5 = 18.0 ÷ 5 = 3.60</p>
+        <p>Weighted: (4.3 + 4.7 + 4.5 + 3.0 + 4.0) ÷ 5 = 20.5 ÷ 5 = 4.10</p>
+      </div>
+      <p>
+        The weighted GPA is half a point higher only because three of the five classes are advanced. The calculator shows
+        that difference as your boost.
+      </p>
 
-      <FaqSection faqs={faqs} />
-      <GpaToolLinks current={PATH} />
-      <Footer />
-    </div>
+      <h3>Example: is the AP class worth it?</h3>
+      <p>
+        Weighting changes the trade-off. A B in AP (3.0 + 1.0 = 4.0) counts the same as an A in the regular version of the
+        class (4.0) on a weighted transcript, and you get the harder coursework on top. On an unweighted scale, though, the
+        B is a full point lower. Try both in the weighted GPA calculator before you pick next year's schedule.
+      </p>
+      <p>
+        Taking the exam too? The <a href="/ap-score-calculator">AP score calculator</a> estimates your 1–5 score from a
+        practice test.
+      </p>
+
+      <h2 id="systems">Not every school weights the same</h2>
+      <p>Look up your school's rule in the student handbook, then set the bonuses in the calculator to match.</p>
+      <ul>
+        <li><strong>Standard 5.0 scale:</strong> Honors +0.5, AP and IB +1.0. The most common setup in US public high schools and this calculator's default.</li>
+        <li><strong>Flat +1.0:</strong> every advanced class, Honors included, earns a full extra point.</li>
+        <li><strong>Capped weighting:</strong> some schools weight only a set number of classes, or only grades of C and above. Enter the extra classes as Regular to copy a cap.</li>
+      </ul>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <FaqList items={faqs} />
+    </CalcPage>
   );
 }

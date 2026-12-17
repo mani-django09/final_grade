@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import CalculatorLinks from "@/components/CalculatorLinks";
-import { FaqSection, type Faq } from "@/components/GpaShared";
+import { type Faq } from "@/components/GpaShared";
 import { useSeo } from "@/hooks/useSeo";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
 import { AP_EXAMS, AP_SCORE_MEANING, estimateApScore } from "@shared/apExams";
-import "@/styles/design-c.css";
+import CalcPage, { FaqList, appSchema, faqSchema } from "@/components/CalcPage";
 
 const PATH = "/ap-score-calculator";
 const SUBJECTS = ["Math & CS", "Science", "History & Social Science", "English"] as const;
@@ -66,7 +63,22 @@ export default function ApScoreCalculator() {
   const [c5, c4, c3, c2] = exam.cutoffs;
 
   return (
-    <div className="dc-page">
+    <CalcPage
+      path="/ap-score-calculator"
+      title="AP Score Calculator"
+      lead={<>Pick your exam, enter how many multiple-choice questions you got right and your free-response points, and the
+        AP score calculator estimates your 1–5 score using College Board's section weights.</>}
+      related={["/sat-score-calculator", "/weighted-gpa-calculator", "/gpa-calculator"]}
+      toc={[
+        { id: "calculator", label: "AP score calculator" },
+        { id: "formula", label: "How AP exams are scored" },
+        { id: "examples", label: "Worked example" },
+        { id: "exams", label: "Section weights by exam" },
+        { id: "scores", label: "What each score means" },
+        { id: "faq", label: "FAQ" },
+      ]}
+      schema={[appSchema("AP Score Calculator", PATH, "Estimate a 1–5 AP exam score from multiple-choice and free-response points."), faqSchema(faqs)]}
+    >
       <style>{`
         .ap-sec-label { font-size: 0.88rem; font-weight: 600; color: #111; }
         .ap-sec-label small { display: block; font-size: 0.72rem; font-weight: 500; color: #6b7280; margin-top: 2px; }
@@ -81,33 +93,7 @@ export default function ApScoreCalculator() {
         @media (max-width: 720px) { .ap-score { font-size: 2.3rem; } }
       `}</style>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
-        {
-          "@context": "https://schema.org/", "@type": "WebApplication", name: "AP Score Calculator",
-          description: "Estimate a 1–5 AP exam score from multiple-choice and free-response points.",
-          url: `https://finalgradecalculators.us${PATH}`, applicationCategory: "EducationalApplication", operatingSystem: "Any",
-          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        },
-        { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(f => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) },
-      ]) }} />
-
-      <Header />
-
-      <section className="dc-hero">
-        <div className="dc-intro">
-          <div>
-            <span className="dc-tag">AP Score Calculator</span>
-            <h1 className="dc-h1">What will you get on your <u>AP exam</u>?</h1>
-            <p className="dc-sub">Pick your exam, enter how many multiple-choice questions you got right and your free-response points. We'll estimate your 1–5 score from the official section weights.</p>
-          </div>
-          <div className="dc-tiles">
-            <div className="dc-tile"><b>{AP_EXAMS.length}</b><span>AP exams covered</span></div>
-            <div className="dc-tile"><b>2027</b><span>exam formats</span></div>
-            <div className="dc-tile"><b>1 → 5</b><span>estimated score</span></div>
-            <div className="dc-tile"><b>0</b><span>data stored</span></div>
-          </div>
-        </div>
-
+      <section id="calculator" style={{ scrollMarginTop: 80 }}>
         <div className="dc-panel">
           <div className="dc-panel-head" style={{ alignItems: "center" }}>
             <h2 className="dc-panel-title">Your practice exam</h2>
@@ -186,87 +172,80 @@ export default function ApScoreCalculator() {
             <div className="dc-empty">Enter your multiple-choice and free-response points to see your estimated AP score.</div>
           )}
         </div>
-
-        <p className="dc-micro">Score cutoffs are estimates — College Board doesn't publish them. 🔒 Nothing stored.</p>
-        <p className="dc-micro" style={{ marginTop: 6 }}>Prepping for the SAT too? Try the <Link href="/sat-score-calculator" style={{ fontWeight: 800, color: "#4f46e5" }}>SAT score calculator</Link>.</p>
+        <p className="dc-micro">Nothing is stored. Everything is worked out in your browser.</p>
       </section>
 
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">How it works</span>
-            <h2 className="dc-h2">How AP exams are <u>scored</u></h2>
-            <p className="dc-lead">Raw points become a weighted composite, and the composite becomes a 1–5.</p>
-          </div>
-          <div className="dc-card" style={{ padding: 32 }}>
-            <div className="dc-formula" style={{ marginBottom: 22 }}>Composite = Σ (your points ÷ section points × section weight)</div>
-            <p className="dc-kicker">Example: AP Calculus AB</p>
-            <div className="dc-code">
-              <div>Multiple choice: 30 of 42 right → 30 ÷ 42 × 50 = 35.7</div>
-              <div>Free response: 32 of 54 points → 32 ÷ 54 × 50 = 29.6</div>
-              <div><span className="hl">Composite 65.3 → estimated 5</span></div>
-            </div>
-            <p style={{ marginTop: 18 }}>
-              Notice you don't need anywhere near 100% for a top score. On most AP exams a composite in the 60s or low 70s has been enough for a 5, because College Board sets the cutoffs after each exam so scores mean the same thing from year to year.
-            </p>
-          </div>
-        </div>
-      </section>
+      <p>
+        Cut-off scores are estimates: College Board doesn't publish them. Prepping for the SAT too? Try the{" "}
+        <Link href="/sat-score-calculator">SAT score calculator</Link>.
+      </p>
 
-      <section className="dc-sec cream">
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">Exam formats</span>
-            <h2 className="dc-h2">Section weights for <u>every exam</u></h2>
-            <p className="dc-lead">From College Board's AP Central exam pages for May 2027, with this calculator's estimated cutoff for a 5.</p>
-          </div>
-          <div className="dc-card dc-table-wrap" style={{ padding: 20 }}>
-            <table className="dc-table">
-              <thead><tr><th>Exam</th><th>Multiple choice</th><th>Free response</th><th>Est. 5 at</th></tr></thead>
-              <tbody>
-                {AP_EXAMS.map(e => {
-                  const m = e.sections.find(s => s.kind === "mcq")!;
-                  const f = e.sections.filter(s => s.kind === "frq");
-                  const fw = f.reduce((a, s) => a + s.weight, 0);
-                  return (
-                    <tr key={e.id}>
-                      <td>{e.name}</td>
-                      <td>{m.max} Q · {Math.round(m.weight)}%</td>
-                      <td>{f.length} Q · {Math.round(fw)}%</td>
-                      <td>{e.cutoffs[0]}%</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      <h2 id="formula">How AP exams are scored</h2>
+      <p>
+        Each section of an AP exam is converted to a share of a weighted composite score. Your multiple-choice points and
+        free-response points are each divided by the section's maximum and multiplied by the section's weight. The
+        composite then maps to a score from 1 to 5.
+      </p>
+      <div className="fgc-formula">
+        Composite = Σ (your points ÷ section points × section weight)
+        <small>There's no penalty for wrong multiple-choice answers, so your MCQ points are simply the number right.</small>
+      </div>
 
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">The 1–5 scale</span>
-            <h2 className="dc-h2">What each AP score <u>means</u></h2>
-          </div>
-          <div className="dc-card dc-table-wrap" style={{ padding: 20 }}>
-            <table className="dc-table">
-              <thead><tr><th>Score</th><th>College Board label</th><th>What it usually gets you</th></tr></thead>
-              <tbody>
-                <tr><td>5</td><td>{AP_SCORE_MEANING[5]}</td><td>Credit or placement at most colleges, including selective ones</td></tr>
-                <tr><td>4</td><td>{AP_SCORE_MEANING[4]}</td><td>Credit at most colleges</td></tr>
-                <tr><td>3</td><td>{AP_SCORE_MEANING[3]}</td><td>Credit at many public universities</td></tr>
-                <tr><td>2</td><td>{AP_SCORE_MEANING[2]}</td><td>Rarely earns credit</td></tr>
-                <tr><td>1</td><td>{AP_SCORE_MEANING[1]}</td><td>No credit</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      <h3 id="examples">Example: AP Calculus AB</h3>
+      <div className="fgc-steps">
+        <p>Multiple choice: 30 of 42 right → 30 ÷ 42 × 50 = 35.7</p>
+        <p>Free response: 32 of 54 points → 32 ÷ 54 × 50 = 29.6</p>
+        <p>Composite = 35.7 + 29.6 = 65.3 out of 100</p>
+      </div>
+      <p>
+        That composite has usually been enough for a 5. You don't need anywhere near full marks for a top score: College
+        Board sets the cut-offs after each exam so a score means the same thing from year to year, and on many exams a
+        composite in the 60s or low 70s has earned a 5.
+      </p>
 
-      <FaqSection faqs={faqs} />
-      <CalculatorLinks current={PATH} />
-      <Footer />
-    </div>
+      <h2 id="exams">Section weights for every exam</h2>
+      <p>From College Board's exam pages for May 2027, with this calculator's estimated cut-off for a 5.</p>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Exam</th><th>Multiple choice</th><th>Free response</th><th>Est. 5 at</th></tr></thead>
+          <tbody>
+            {AP_EXAMS.map(e => {
+              const m = e.sections.find(s => s.kind === "mcq")!;
+              const f = e.sections.filter(s => s.kind === "frq");
+              const fw = f.reduce((a, s) => a + s.weight, 0);
+              return (
+                <tr key={e.id}>
+                  <td>{e.name}</td>
+                  <td>{m.max} Q · {Math.round(m.weight)}%</td>
+                  <td>{f.length} Q · {Math.round(fw)}%</td>
+                  <td>{e.cutoffs[0]}%</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="scores">What each AP score means</h2>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Score</th><th>College Board label</th><th>What it usually gets you</th></tr></thead>
+          <tbody>
+            <tr><td>5</td><td>{AP_SCORE_MEANING[5]}</td><td>Credit or placement at most colleges, including selective ones</td></tr>
+            <tr><td>4</td><td>{AP_SCORE_MEANING[4]}</td><td>Credit at most colleges</td></tr>
+            <tr><td>3</td><td>{AP_SCORE_MEANING[3]}</td><td>Credit at many public universities</td></tr>
+            <tr><td>2</td><td>{AP_SCORE_MEANING[2]}</td><td>Rarely earns credit</td></tr>
+            <tr><td>1</td><td>{AP_SCORE_MEANING[1]}</td><td>No credit</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Use the AP score calculator on a full timed practice exam for the most realistic estimate. A result within a few
+        composite points of a cut-off could land either side on test day.
+      </p>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <FaqList items={faqs} />
+    </CalcPage>
   );
 }

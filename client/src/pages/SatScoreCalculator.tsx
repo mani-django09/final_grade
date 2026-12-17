@@ -1,8 +1,5 @@
 import { useState } from "react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import CalculatorLinks from "@/components/CalculatorLinks";
-import { FaqSection, type Faq } from "@/components/GpaShared";
+import { type Faq } from "@/components/GpaShared";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
@@ -10,7 +7,7 @@ import {
   SAT_SECTIONS, SECTION_MARGIN, estimateSatScore, estimateSectionScore,
   type SatPath, type SatSectionId,
 } from "@shared/satScore";
-import "@/styles/design-c.css";
+import CalcPage, { FaqList, appSchema, faqSchema } from "@/components/CalcPage";
 
 const PATH = "/sat-score-calculator";
 const SECTION_IDS: SatSectionId[] = ["rw", "math"];
@@ -68,7 +65,22 @@ export default function SatScoreCalculator() {
   const reset = () => { setM1({ rw: "", math: "" }); setM2({ rw: "", math: "" }); setPath({ rw: "auto", math: "auto" }); };
 
   return (
-    <div className="dc-page">
+    <CalcPage
+      path="/sat-score-calculator"
+      title="SAT Score Calculator"
+      lead={<>Enter how many questions you got right in each module of a digital SAT practice test. The SAT score calculator
+        estimates your Reading and Writing and Math section scores and your 400–1600 total, with a realistic range.</>}
+      related={["/ap-score-calculator", "/high-school-gpa-calculator", "/gpa-calculator"]}
+      toc={[
+        { id: "calculator", label: "SAT score calculator" },
+        { id: "formula", label: "How the SAT is scored" },
+        { id: "examples", label: "Worked example" },
+        { id: "adaptive", label: "Why Module 1 matters" },
+        { id: "benchmarks", label: "What a score means" },
+        { id: "faq", label: "FAQ" },
+      ]}
+      schema={[appSchema("SAT Score Calculator", PATH, "Estimate a digital SAT score from correct answers in each Reading and Writing and Math module."), faqSchema(faqs)]}
+    >
       <style>{`
         .sat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .sat-card { background: #fafaf9; border: 1px solid #eeeeec; border-radius: 12px; padding: 14px; }
@@ -83,33 +95,7 @@ export default function SatScoreCalculator() {
         @media (max-width: 720px) { .sat-grid { grid-template-columns: 1fr; } .sat-total { font-size: 2.1rem; } }
       `}</style>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
-        {
-          "@context": "https://schema.org/", "@type": "WebApplication", name: "SAT Score Calculator",
-          description: "Estimate a digital SAT score from correct answers in each Reading & Writing and Math module.",
-          url: `https://finalgradecalculators.us${PATH}`, applicationCategory: "EducationalApplication", operatingSystem: "Any",
-          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        },
-        { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(f => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) },
-      ]) }} />
-
-      <Header />
-
-      <section className="dc-hero">
-        <div className="dc-intro">
-          <div>
-            <span className="dc-tag">SAT Score Calculator</span>
-            <h1 className="dc-h1">How many points is your <u>practice test</u> worth?</h1>
-            <p className="dc-sub">Enter how many questions you got right in each module of the digital SAT. You'll get an estimated 400–1600 score, with the range it could realistically fall in.</p>
-          </div>
-          <div className="dc-tiles">
-            <div className="dc-tile"><b>400–1600</b><span>total score scale</span></div>
-            <div className="dc-tile"><b>4 modules</b><span>R&amp;W and Math</span></div>
-            <div className="dc-tile"><b>± range</b><span>honest estimate</span></div>
-            <div className="dc-tile"><b>0</b><span>data stored</span></div>
-          </div>
-        </div>
-
+      <section id="calculator" style={{ scrollMarginTop: 80 }}>
         <div className="dc-panel">
           <div className="dc-panel-head">
             <div>
@@ -185,71 +171,65 @@ export default function SatScoreCalculator() {
             <div className="dc-empty">Enter your correct answers for at least one module to see your estimated SAT score.</div>
           )}
         </div>
-
-        <p className="dc-micro">🔒 Nothing stored · Everything is calculated in your browser</p>
+        <p className="dc-micro">Nothing is stored. Everything is worked out in your browser.</p>
       </section>
 
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">How it works</span>
-            <h2 className="dc-h2">How the digital SAT is <u>scored</u></h2>
-            <p className="dc-lead">Four modules, two sections, one total.</p>
-          </div>
-          <div className="dc-card" style={{ padding: 32 }}>
-            <div className="dc-formula" style={{ marginBottom: 22 }}>Total = Reading &amp; Writing (200–800) + Math (200–800)</div>
-            <div className="dc-card dc-table-wrap" style={{ padding: 16, boxShadow: "none", marginBottom: 22 }}>
-              <table className="dc-table">
-                <thead><tr><th>Section</th><th>Modules</th><th>Questions</th><th>Score</th></tr></thead>
-                <tbody>
-                  <tr><td>Reading &amp; Writing</td><td>2</td><td>27 + 27 = 54</td><td>200–800</td></tr>
-                  <tr><td>Math</td><td>2</td><td>22 + 22 = 44</td><td>200–800</td></tr>
-                  <tr><td>Total</td><td>4</td><td>98</td><td>400–1600</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="dc-kicker">Example: Math section</p>
-            <div className="dc-code">
-              <div>Module 1: 19 of 22 correct → routed to the harder Module 2</div>
-              <div>Module 2: 17 of 22 correct</div>
-              <div>36 of 44 correct overall</div>
-              <div><span className="hl">Estimated Math score ≈ 730</span></div>
-            </div>
-            <p style={{ marginTop: 18 }}>
-              Your Module 1 result decides how hard Module 2 is. A harder Module 2 raises the ceiling on your score; an easier one caps it, so strong students are better off being routed to the harder one.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h2 id="formula">How the digital SAT is scored</h2>
+      <p>
+        The digital SAT has two sections, each split into two modules. Each section is scored from 200 to 800 and the two
+        are added for your total. There's no penalty for wrong answers, so only the number you get right counts.
+      </p>
+      <div className="fgc-formula">Total score = Reading and Writing (200–800) + Math (200–800)</div>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Section</th><th>Modules</th><th>Questions</th><th>Score</th></tr></thead>
+          <tbody>
+            <tr><td>Reading and Writing</td><td>2</td><td>27 + 27 = 54</td><td>200–800</td></tr>
+            <tr><td>Math</td><td>2</td><td>22 + 22 = 44</td><td>200–800</td></tr>
+            <tr><td>Total</td><td>4</td><td>98</td><td>400–1600</td></tr>
+          </tbody>
+        </table>
+      </div>
 
-      <section className="dc-sec cream">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">Benchmarks</span>
-            <h2 className="dc-h2">What a score <u>means</u></h2>
-            <p className="dc-lead">Rough guide to where a total score puts you.</p>
-          </div>
-          <div className="dc-card dc-table-wrap" style={{ padding: 20 }}>
-            <table className="dc-table">
-              <thead><tr><th>Total score</th><th>Roughly means</th></tr></thead>
-              <tbody>
-                <tr><td>1500+</td><td>Common among admits to the most selective colleges</td></tr>
-                <tr><td>1400–1490</td><td>Competitive at many selective colleges</td></tr>
-                <tr><td>1200–1390</td><td>Well above the national average</td></tr>
-                <tr><td>1000–1190</td><td>Around the national average</td></tr>
-                <tr><td>Below 1000</td><td>Room to grow; many colleges are test-optional</td></tr>
-              </tbody>
-            </table>
-            <p style={{ fontSize: "0.85rem", marginTop: 14 }}>
-              Always compare against the middle 50% SAT range on each college's own admissions page, since expectations differ a lot from school to school.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h3 id="examples">Example: the Math section</h3>
+      <div className="fgc-steps">
+        <p>Module 1: 19 of 22 correct → routed to the harder Module 2</p>
+        <p>Module 2: 17 of 22 correct</p>
+        <p>36 of 44 correct overall → estimated Math score of about 730</p>
+      </div>
+      <p>
+        College Board doesn't publish an exact raw-to-scaled table for the adaptive test, so the SAT score calculator
+        gives an estimate and a range. Expect the real score to land within a few dozen points of it.
+      </p>
 
-      <FaqSection faqs={faqs} />
-      <CalculatorLinks current={PATH} />
-      <Footer />
-    </div>
+      <h2 id="adaptive">Why Module 1 matters so much</h2>
+      <p>
+        Your Module 1 result decides how hard Module 2 is. Do well and you get the harder second module, which raises the
+        ceiling on your score. Miss too many and you get the easier one, which caps it. Two students with the same number
+        of correct answers can end up with different scores for this reason, so treat Module 1 as the part of the test you
+        can least afford to rush.
+      </p>
+
+      <h2 id="benchmarks">What an SAT score means</h2>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Total score</th><th>Roughly means</th></tr></thead>
+          <tbody>
+            <tr><td>1500+</td><td>Common among admits to the most selective colleges</td></tr>
+            <tr><td>1400–1490</td><td>Competitive at many selective colleges</td></tr>
+            <tr><td>1200–1390</td><td>Well above the national average</td></tr>
+            <tr><td>1000–1190</td><td>Around the national average</td></tr>
+            <tr><td>Below 1000</td><td>Room to grow; many colleges are test-optional</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Compare your estimate with the middle 50% SAT range on each college's own admissions page, since expectations
+        vary a lot from school to school.
+      </p>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <FaqList items={faqs} />
+    </CalcPage>
   );
 }

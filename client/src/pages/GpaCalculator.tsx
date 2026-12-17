@@ -2,9 +2,6 @@ import { useState } from "react";
 import { Link } from "wouter";
 import NumInput from "@/components/NumInput";
 import { Plus, X, ChevronDown, Target, GraduationCap, RefreshCw, ArrowRight } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import { GpaToolLinks } from "@/components/GpaShared";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
@@ -13,7 +10,7 @@ import {
   GRADE_OPTIONS, GRADE_POINTS, LEVEL_LABELS,
   type CourseLevel, type GpaCourse,
 } from "@shared/gradeMath";
-import "@/styles/design-c.css";
+import CalcPage, { FaqList, appSchema, faqSchema } from "@/components/CalcPage";
 
 interface CourseRow extends GpaCourse {
   id: string;
@@ -117,7 +114,24 @@ export default function GpaCalculator() {
   const smCols = weighted ? "1fr 1.3fr 50px 30px" : "1fr 1fr 30px";
 
   return (
-    <div className="dc-page">
+    <CalcPage
+      path="/gpa-calculator"
+      title="GPA Calculator"
+      headerPage="gpa-calculator"
+      lead={<>Add each course with its grade and credit hours and the GPA calculator works out your grade point average as
+        you type: unweighted on the 4.0 scale, weighted for Honors and AP, or combined with your earlier terms for a
+        cumulative GPA.</>}
+      related={["/cumulative-gpa-calculator", "/weighted-gpa-calculator", "/high-school-gpa-calculator"]}
+      toc={[
+        { id: "calculator", label: "GPA calculator" },
+        { id: "formula", label: "How GPA is calculated" },
+        { id: "examples", label: "Worked examples" },
+        { id: "scale", label: "GPA scale" },
+        { id: "tips", label: "Getting an accurate GPA" },
+        { id: "faq", label: "FAQ" },
+      ]}
+      schema={[appSchema("GPA Calculator", "/gpa-calculator", "Calculate weighted, unweighted and cumulative GPA from course grades and credit hours."), faqSchema(faqData)]}
+    >
       <style>{`
         .row-points {
           display: inline-block; text-align: center; border-radius: 10px; padding: 9px 0;
@@ -140,44 +154,7 @@ export default function GpaCalculator() {
         @media (max-width: 720px) { .row-points { display: none !important; } }
       `}</style>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        "@context": "https://schema.org/",
-        "@type": "WebApplication",
-        name: "GPA Calculator",
-        description: "Calculate weighted, unweighted, and cumulative GPA from your course grades and credit hours.",
-        url: "https://finalgradecalculators.us/gpa-calculator",
-        applicationCategory: "EducationalApplication",
-        operatingSystem: "Any",
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      }) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faqData.map(f => ({
-          "@type": "Question",
-          name: f.question,
-          acceptedAnswer: { "@type": "Answer", text: f.answer },
-        })),
-      }) }} />
-
-      <Header activePage="gpa-calculator" />
-
-      {/* ═════════════ HERO + CALCULATOR ═════════════ */}
-      <section className="dc-hero">
-        <div className="dc-intro">
-          <div>
-            <span className="dc-tag">GPA Calculator</span>
-            <h1 className="dc-h1">What's your GPA, <u>really</u>?</h1>
-            <p className="dc-sub">Add your courses, grades and credit hours. Your GPA updates as you type — weighted, unweighted, or cumulative with your past terms.</p>
-          </div>
-          <div className="dc-tiles">
-            <div className="dc-tile"><b>4.0 · 5.0</b><span>scales supported</span></div>
-            <div className="dc-tile"><b>Live</b><span>updates as you type</span></div>
-            <div className="dc-tile"><b>0</b><span>data stored</span></div>
-            <div className="dc-tile"><b>100%</b><span>always free</span></div>
-          </div>
-        </div>
-
+      <section id="calculator" style={{ scrollMarginTop: 80 }}>
         <div className="dc-panel">
           <div className="dc-panel-head">
             <div>
@@ -355,145 +332,95 @@ export default function GpaCalculator() {
             </div>
           )}
         </div>
-
-        <p className="dc-micro">🔒 Nothing stored · Everything is calculated in your browser</p>
+        <p className="dc-micro">Nothing is stored. Everything is worked out in your browser.</p>
       </section>
 
-      {/* ═════════════ GRADE SCALE TABLE ═════════════ */}
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">The scale</span>
-            <h2 className="dc-h2">How letter grades turn into <u>GPA points</u></h2>
-            <p className="dc-lead">The standard 4.0 scale used by most US schools.</p>
-          </div>
+      <h2 id="formula">How GPA is calculated</h2>
+      <p>
+        Your grade point average weighs every class by its credit hours. Each letter grade is turned into grade points
+        (A = 4.0, B = 3.0 and so on), multiplied by the course's credits to give its <strong>quality points</strong>, and
+        the total is divided by the credits you attempted:
+      </p>
+      <div className="fgc-formula">
+        GPA = (points₁ × credits₁ + points₂ × credits₂ + …) ÷ (credits₁ + credits₂ + …)
+        <small>points = grade points for the letter · credits = credit hours for the course</small>
+      </div>
+      <p>
+        Credits are why a 4-credit lab science moves your GPA more than a 1-credit seminar. The GPA calculator does the
+        multiplying for you, so you only need the letter and the credit hours from your schedule or transcript.
+      </p>
 
-          <div className="dc-card dc-table-wrap" style={{ padding: 20 }}>
-            <table className="dc-table">
-              <thead>
-                <tr>
-                  <th>Letter</th>
-                  <th>Unweighted</th>
-                  <th>Honors (+0.5)</th>
-                  <th>AP / IB (+1.0)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {([
-                  ["A+ / A", 4.0], ["A-", 3.7], ["B+", 3.3], ["B", 3.0], ["B-", 2.7],
-                  ["C+", 2.3], ["C", 2.0], ["C-", 1.7], ["D+", 1.3], ["D", 1.0], ["D-", 0.7], ["F", 0.0],
-                ] as [string, number][]).map(([letter, pts]) => (
-                  <tr key={letter}>
-                    <td>{letter}</td>
-                    <td>{pts.toFixed(1)}</td>
-                    <td>{pts === 0 ? "0.0" : (pts + 0.5).toFixed(1)}</td>
-                    <td>{pts === 0 ? "0.0" : (pts + 1.0).toFixed(1)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p style={{ fontSize: "0.82rem", marginTop: 14 }}>
-              An F stays at 0.0 on every scale — a harder course never turns a failing grade into points.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h3 id="examples">Example: one college semester</h3>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Course</th><th>Grade</th><th>Credits</th><th>Quality points</th></tr></thead>
+          <tbody>
+            <tr><td>Biology with lab</td><td>A (4.0)</td><td>4</td><td>16.0</td></tr>
+            <tr><td>English Composition</td><td>B (3.0)</td><td>3</td><td>9.0</td></tr>
+            <tr><td>Intro to Psychology</td><td>B+ (3.3)</td><td>3</td><td>9.9</td></tr>
+            <tr><td>Statistics</td><td>C (2.0)</td><td>3</td><td>6.0</td></tr>
+            <tr><td><strong>Total</strong></td><td></td><td><strong>13</strong></td><td><strong>40.9</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="fgc-steps"><p>GPA = 40.9 ÷ 13 = 3.15</p></div>
+      <p>
+        A plain average of the four grade points would give 3.08. The real GPA is a little higher because the A came in
+        the 4-credit class.
+      </p>
 
-      {/* ═════════════ HOW IT WORKS ═════════════ */}
-      <section className="dc-sec cream">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">The math</span>
-            <h2 className="dc-h2">How GPA is <u>actually</u> calculated</h2>
-            <p className="dc-lead">Credit hours do most of the work.</p>
-          </div>
+      <h3>Example: adding this term to your cumulative GPA</h3>
+      <p>
+        Suppose that student already has a 3.40 over 30 credits. Tick <strong>Include previous GPA</strong>, enter 3.40
+        and 30, and the GPA calculator combines them by credits:
+      </p>
+      <div className="fgc-steps">
+        <p>(3.40 × 30 + 40.9) ÷ (30 + 13) = (102 + 40.9) ÷ 43 = 142.9 ÷ 43 = 3.32</p>
+      </div>
+      <p>
+        One weaker semester pulled a 3.40 down to 3.32. The more credits you already have, the less any single term
+        moves the cumulative number, for better or worse.
+      </p>
 
-          <div className="dc-card" style={{ padding: 32 }}>
-            <p style={{ marginBottom: 20 }}>
-              Every course earns <strong>quality points</strong> — its grade points multiplied by its credit hours. Your GPA is the total quality points divided by the total credits. That's why a 4-credit class swings your average far more than a 1-credit one.
-            </p>
-            <div className="dc-formula" style={{ marginBottom: 22 }}>GPA = Total Quality Points ÷ Total Credit Hours</div>
-            <p className="dc-kicker">Quick example</p>
-            <p style={{ marginBottom: 14 }}>
-              An A in a 4-credit Biology class, a B in 3-credit English, and a C in a 3-credit elective:
-            </p>
-            <div className="dc-code">
-              <div>(4.0 × 4) + (3.0 × 3) + (2.0 × 3)</div>
-              <div>= 16 + 9 + 6 = 31 quality points</div>
-              <div><span className="hl">31 ÷ 10 credits = 3.10 GPA</span></div>
-            </div>
-            <p style={{ marginTop: 18 }}>
-              Notice the A in the 4-credit class carries more weight than the C in a 3-credit one. When you're deciding where to put your study hours, the high-credit courses are where they pay off most.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h3>Example: a weighted high school GPA</h3>
+      <p>
+        On a weighted scale, Honors classes usually earn an extra 0.5 and AP, IB or dual-enrollment classes an extra 1.0.
+        An A in AP Chemistry (5.0), a B in Honors English (3.5) and an A in Spanish (4.0), each worth 1 credit, gives
+        (5.0 + 3.5 + 4.0) ÷ 3 = <strong>4.17 weighted</strong>, against 3.67 unweighted.
+      </p>
 
-      {/* ═════════════ FEATURES ═════════════ */}
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 1060, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">Why it helps</span>
-            <h2 className="dc-h2">Built for <u>real</u> transcripts</h2>
-            <p className="dc-lead">High school or college, weighted or not — it handles what your registrar actually reports.</p>
-          </div>
-          <div className="dc-grid3">
-            {[
-              { icon: <RefreshCw style={{ width: 22, height: 22 }} />, title: "Updates as you type", desc: "No calculate button to hunt for. Change a grade or a credit value and your GPA moves instantly, so you can test scenarios in seconds." },
-              { icon: <GraduationCap style={{ width: 22, height: 22 }} />, title: "Weighted and unweighted", desc: "Flip between the 4.0 and 5.0 scales. Honors and AP/IB bonuses are applied per course, the way high schools report them." },
-              { icon: <Target style={{ width: 22, height: 22 }} />, title: "Cumulative in one step", desc: "Add your prior GPA and earned credits to see where this term leaves your overall average — no separate calculator needed." },
-            ].map((f, i) => (
-              <div key={i} className="dc-card">
-                <div className="dc-card-ico">{f.icon}</div>
-                <h3>{f.title}</h3>
-                <p>{f.desc}</p>
-              </div>
+      <h2 id="scale">GPA scale: letter grades to grade points</h2>
+      <p>The standard 4.0 scale used by most US high schools and colleges, with the usual weighted bonuses:</p>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Letter</th><th>Percent</th><th>Unweighted</th><th>Honors (+0.5)</th><th>AP / IB (+1.0)</th></tr></thead>
+          <tbody>
+            {([
+              ["A+ / A", "93 – 100%", 4.0], ["A-", "90 – 92%", 3.7], ["B+", "87 – 89%", 3.3], ["B", "83 – 86%", 3.0],
+              ["B-", "80 – 82%", 2.7], ["C+", "77 – 79%", 2.3], ["C", "73 – 76%", 2.0], ["C-", "70 – 72%", 1.7],
+              ["D+", "67 – 69%", 1.3], ["D", "63 – 66%", 1.0], ["D-", "60 – 62%", 0.7], ["F", "Below 60%", 0.0],
+            ] as [string, string, number][]).map(([letter, pct, pts]) => (
+              <tr key={letter}>
+                <td>{letter}</td><td>{pct}</td><td>{pts.toFixed(1)}</td>
+                <td>{pts === 0 ? "0.0" : (pts + 0.5).toFixed(1)}</td>
+                <td>{pts === 0 ? "0.0" : (pts + 1.0).toFixed(1)}</td>
+              </tr>
             ))}
-          </div>
-        </div>
-      </section>
+          </tbody>
+        </table>
+      </div>
+      <p>An F stays at 0.0 on every scale: a harder class never turns a failing grade into points.</p>
 
-      {/* ═════════════ FAQ ═════════════ */}
-      <section className="dc-sec cream">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">FAQ</span>
-            <h2 className="dc-h2">Common questions</h2>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {faqData.map((faq, idx) => (
-              <div key={idx} className={`dc-faq ${openFaq === idx ? "open" : ""}`}>
-                <button onClick={() => setOpenFaq(openFaq === idx ? null : idx)} aria-expanded={openFaq === idx}>
-                  <span>{faq.question}</span>
-                  <ChevronDown style={{ width: 18, height: 18, flexShrink: 0, transition: "transform 0.25s", transform: openFaq === idx ? "rotate(180deg)" : "none" }} />
-                </button>
-                <div className="dc-faq-body" style={{ maxHeight: openFaq === idx ? 400 : 0 }}>
-                  <p>{faq.answer}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <h2 id="tips">Getting an accurate GPA</h2>
+      <ul>
+        <li><strong>Use final grades</strong>, not midterm or progress grades, if you want the number on your transcript.</li>
+        <li><strong>Pass/fail classes</strong> (P or NP) count toward credits earned but not toward GPA, so the calculator skips them.</li>
+        <li><strong>Retaken courses</strong> are handled differently by each school. Many replace the old grade; enter only the one your school counts.</li>
+        <li><strong>Only have percentages?</strong> Switch to Percent mode and the calculator converts each one to a letter first.</li>
+      </ul>
 
-      <GpaToolLinks current="/gpa-calculator" />
-
-      {/* ═════════════ CTA ═════════════ */}
-      <section className="dc-sec ink">
-        <div style={{ maxWidth: 760, margin: "0 auto", textAlign: "center" }}>
-          <span className="dc-tag">One class at a time</span>
-          <h2 className="dc-h2">Need a single <u>course grade</u> instead?</h2>
-          <p className="dc-lead" style={{ marginBottom: 34 }}>
-            The Grade Calculator works out your percentage in one class from assignments, tests, and projects.
-          </p>
-          <Link href="/grade-calculator" className="dc-cta-btn">
-            Open Grade Calculator
-            <ArrowRight style={{ width: 18, height: 18 }} />
-          </Link>
-        </div>
-      </section>
-
-      <Footer />
-    </div>
+      <h2 id="faq">Frequently asked questions</h2>
+      <FaqList items={faqData} />
+    </CalcPage>
   );
 }

@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import { ALL_CALCULATORS } from "@/components/CalculatorLinks";
 import { useSeo } from "@/hooks/useSeo";
 import { calculateFinalGrade, projectCourseGrade, letterForPercentage, calculateOverallGrade } from "@shared/gradeMath";
-import "@/styles/home.css";
+import "@/styles/calc-page.css";
 
 /* ── Helpers ──────────────────────────────────────────────── */
 

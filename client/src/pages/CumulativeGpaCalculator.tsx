@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import { FaqSection, GpaBreadcrumb, GpaSchema, GpaToolLinks, type Faq } from "@/components/GpaShared";
+import { GpaBreadcrumb, gpaSchemas, type Faq } from "@/components/GpaShared";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
 import { combineTermGpas, gpaNeededForTarget, letterForGpa } from "@shared/gradeMath";
-import "@/styles/design-c.css";
+import CalcPage, { FaqList, appSchema, faqSchema } from "@/components/CalcPage";
 
 const PATH = "/cumulative-gpa-calculator";
 
@@ -85,7 +83,24 @@ export default function CumulativeGpaCalculator() {
   }
 
   return (
-    <div className="dc-page">
+    <CalcPage
+      path="/cumulative-gpa-calculator"
+      title="Cumulative GPA Calculator"
+      headerPage="gpa-calculator"
+      crumbs={<GpaBreadcrumb name="Cumulative GPA Calculator" />}
+      lead={<>Enter each semester's GPA and credit hours from your transcript. The cumulative GPA calculator combines them into
+        your overall GPA, then tells you the GPA you need from your remaining credits to reach a target.</>}
+      related={["/gpa-calculator", "/high-school-gpa-calculator", "/weighted-gpa-calculator"]}
+      toc={[
+        { id: "calculator", label: "Cumulative GPA calculator" },
+        { id: "formula", label: "How cumulative GPA works" },
+        { id: "examples", label: "Worked examples" },
+        { id: "target", label: "Planning a target GPA" },
+        { id: "raising", label: "Raising your GPA" },
+        { id: "faq", label: "FAQ" },
+      ]}
+      schema={gpaSchemas("Cumulative GPA Calculator", "Combine semester GPAs into a cumulative GPA and plan the GPA needed to reach a target.", PATH, faqs)}
+    >
       <style>{`
         .cg-plan { margin-top: 18px; padding: 16px; border-radius: 12px; background: #fafaf9; border: 1px solid #eeeeec; }
         .cg-plan h3 { margin: 0 0 12px; font-size: 0.95rem; font-weight: 700; color: #111; }
@@ -93,25 +108,7 @@ export default function CumulativeGpaCalculator() {
         .cg-grid label { display: block; margin-bottom: 6px; }
       `}</style>
 
-      <GpaSchema name="Cumulative GPA Calculator" description="Combine semester GPAs into a cumulative GPA and plan the GPA needed to reach a target." path={PATH} faqs={faqs} />
-      <Header activePage="gpa-calculator" />
-
-      <section className="dc-hero">
-        <GpaBreadcrumb name="Cumulative GPA Calculator" />
-        <div className="dc-intro">
-          <div>
-            <span className="dc-tag">Cumulative GPA Calculator</span>
-            <h1 className="dc-h1">All your semesters, <u>one GPA</u></h1>
-            <p className="dc-sub">Enter each semester's GPA and credit hours straight off your transcript. Get your cumulative GPA, then find out what you need next to hit your goal.</p>
-          </div>
-          <div className="dc-tiles">
-            <div className="dc-tile"><b>Credit-</b><span>weighted, not averaged</span></div>
-            <div className="dc-tile"><b>Target</b><span>GPA planner built in</span></div>
-            <div className="dc-tile"><b>Any</b><span>number of semesters</span></div>
-            <div className="dc-tile"><b>0</b><span>data stored</span></div>
-          </div>
-        </div>
-
+      <section id="calculator" style={{ scrollMarginTop: 80 }}>
         <div className="dc-panel">
           <div className="dc-panel-head">
             <h2 className="dc-panel-title">Your semesters</h2>
@@ -190,60 +187,61 @@ export default function CumulativeGpaCalculator() {
             )}
           </div>
         </div>
-
-        <p className="dc-micro">🔒 Nothing stored · Everything is calculated in your browser</p>
+        <p className="dc-micro">Nothing is stored. Everything is worked out in your browser.</p>
       </section>
 
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">The math</span>
-            <h2 className="dc-h2">How cumulative GPA is <u>calculated</u></h2>
-            <p className="dc-lead">Weight every semester by its credits.</p>
-          </div>
-          <div className="dc-card" style={{ padding: 32 }}>
-            <div className="dc-formula" style={{ marginBottom: 22 }}>Cumulative GPA = Σ (Term GPA × Term Credits) ÷ Σ Term Credits</div>
-            <p className="dc-kicker">Example: three semesters</p>
-            <div className="dc-code">
-              <div>Fall: 3.20 × 15 = 48.0</div>
-              <div>Spring: 3.60 × 16 = 57.6</div>
-              <div>Summer: 4.00 × 6 = 24.0</div>
-              <div><span className="hl">129.6 ÷ 37 credits = 3.50 cumulative</span></div>
-            </div>
-            <p style={{ marginTop: 18 }}>
-              A plain average of 3.20, 3.60 and 4.00 would give 3.60 — too high, because the 6-credit summer term would count as much as a full semester.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h2 id="formula">How cumulative GPA is calculated</h2>
+      <p>
+        Your cumulative GPA is a credit-weighted average of every term. Multiply each semester's GPA by its credit hours,
+        add those up, and divide by all the credits you've taken:
+      </p>
+      <div className="fgc-formula">
+        Cumulative GPA = Σ (term GPA × term credits) ÷ Σ term credits
+      </div>
 
-      <section className="dc-sec cream">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">Raising your GPA</span>
-            <h2 className="dc-h2">Why it gets <u>harder</u> every semester</h2>
-            <p className="dc-lead">Starting from a 2.80, here's what one 15-credit semester of straight A's does.</p>
-          </div>
-          <div className="dc-card dc-table-wrap" style={{ padding: 20 }}>
-            <table className="dc-table">
-              <thead><tr><th>Credits already earned</th><th>GPA after a 4.0 term</th><th>Increase</th></tr></thead>
-              <tbody>
-                {[15, 30, 60, 90].map(c => {
-                  const after = combineTermGpas([{ gpa: 2.8, credits: c }, { gpa: 4.0, credits: 15 }]).gpa;
-                  return <tr key={c}><td>{c}</td><td>{after.toFixed(2)}</td><td>+{(after - 2.8).toFixed(2)}</td></tr>;
-                })}
-              </tbody>
-            </table>
-            <p style={{ fontSize: "0.85rem", marginTop: 14 }}>
-              The earlier you turn things around, the more each good semester moves your cumulative GPA.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h3 id="examples">Example: three terms</h3>
+      <div className="fgc-steps">
+        <p>Fall: 3.20 × 15 = 48.0</p>
+        <p>Spring: 3.60 × 16 = 57.6</p>
+        <p>Summer: 4.00 × 6 = 24.0</p>
+        <p>Cumulative GPA = (48.0 + 57.6 + 24.0) ÷ 37 = 129.6 ÷ 37 = 3.50</p>
+      </div>
+      <p>
+        A plain average of 3.20, 3.60 and 4.00 would give 3.60, which is too high: it would let a 6-credit summer term
+        count as much as a full semester. The cumulative GPA calculator always weights by credits.
+      </p>
 
-      <FaqSection faqs={faqs} />
-      <GpaToolLinks current={PATH} />
-      <Footer />
-    </div>
+      <h2 id="target">Planning for a target GPA</h2>
+      <p>
+        The planner under the result works backwards. Give it the cumulative GPA you want and the credits you still have
+        left, and it solves for the GPA those credits need:
+      </p>
+      <div className="fgc-formula">
+        Needed GPA = (target × (credits so far + credits left) − current GPA × credits so far) ÷ credits left
+      </div>
+      <p>
+        Sam has a 3.20 over 60 credits and 15 credits next semester. To reach a 3.30 they need (3.30 × 75 − 3.20 × 60)
+        ÷ 15 = (247.5 − 192) ÷ 15 = <strong>3.70</strong>. A 3.40 would need 4.20, which isn't possible in one term, so the
+        calculator says so and Sam knows to plan over two semesters instead.
+      </p>
+
+      <h2 id="raising">Why it gets harder to raise your GPA</h2>
+      <p>Starting from a 2.80, here's what one 15-credit semester of straight A's does at different points:</p>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Credits already earned</th><th>GPA after a 4.0 term</th><th>Increase</th></tr></thead>
+          <tbody>
+            {[15, 30, 60, 90].map(c => {
+              const after = combineTermGpas([{ gpa: 2.8, credits: c }, { gpa: 4.0, credits: 15 }]).gpa;
+              return <tr key={c}><td>{c}</td><td>{after.toFixed(2)}</td><td>+{(after - 2.8).toFixed(2)}</td></tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p>The earlier you turn things around, the more each good semester moves your cumulative GPA.</p>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <FaqList items={faqs} />
+    </CalcPage>
   );
 }

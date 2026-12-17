@@ -1,14 +1,10 @@
 import { useState, useRef } from "react";
-import { Link } from "wouter";
-import { Plus, Loader2, ChevronDown, Calculator, AlertTriangle, X, Layers, RefreshCw, TrendingUp, ArrowRight } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import CalculatorLinks from "@/components/CalculatorLinks";
+import { Plus, Loader2, Calculator, AlertTriangle, X } from "lucide-react";
+import CalcPage, { FaqList, LetterGradeTable, appSchema, faqSchema } from "@/components/CalcPage";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
 import { calculateOverallGrade, letterForPercentage, gradeNeededForTarget } from "@shared/gradeMath";
-import "@/styles/design-c.css";
 
 type GradeType = "percentage" | "letters" | "points";
 // Everything is kept as the raw input string so a blank field and a real 0
@@ -39,15 +35,14 @@ const faqData = [
 
 export default function GradeCalculator() {
   useSeo({
-    title: "Grade Calculator – Calculate Your Weighted Course Grade",
-    description: "Calculate your overall course grade from assignments, tests, and projects. Works with percentages, letter grades, or points. Free, instant, no login required.",
+    title: "Grade Calculator – Weighted Average Grade for Any Class",
+    description: "Free grade calculator: add assignments, quizzes and tests as percents, letters or points with their weights to get your weighted class grade and letter.",
     path: "/grade-calculator",
     keywords: "grade calculator, weighted grade calculator, course grade calculator, assignment grade calculator, class grade calculator",
   });
 
   const [gradeType, setGradeType] = useState<GradeType>("percentage");
   const [grades, setGrades] = useState<GradeEntry[]>(freshRows);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [calcCount, setCalcCount] = useState(0);
@@ -124,27 +119,27 @@ export default function GradeCalculator() {
   const smCols = gradeType === "points" ? "1fr 1fr 1fr 30px" : "1fr 1fr 30px";
 
   return (
-    <div className="dc-page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org/", "@type": "WebApplication", name: "Grade Calculator", url: "https://finalgradecalculators.us/grade-calculator", applicationCategory: "EducationalApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }) }} />
-
-      <Header activePage="grade-calculator" />
-
-      {/* ═════════════ HERO + CALCULATOR ═════════════ */}
-      <section className="dc-hero">
-        <div className="dc-intro">
-          <div>
-            <span className="dc-tag">Grade Calculator</span>
-            <h1 className="dc-h1">Where does your grade <u>actually</u> stand?</h1>
-            <p className="dc-sub">List your assignments, tests and projects with their weights. You get the weighted course grade and letter, worked out in your browser.</p>
-          </div>
-          <div className="dc-tiles">
-            <div className="dc-tile"><b>3</b><span>grade formats</span></div>
-            <div className="dc-tile"><b>No cap</b><span>on assignments</span></div>
-            <div className="dc-tile"><b>0</b><span>data stored</span></div>
-            <div className="dc-tile"><b>100%</b><span>always free</span></div>
-          </div>
-        </div>
-
+    <CalcPage
+      path="/grade-calculator"
+      title="Grade Calculator"
+      headerPage="grade-calculator"
+      lead={<>Work out where you stand in a class. Add each assignment, quiz or test with its grade and weight, as a
+        percentage, a letter or points, and the grade calculator gives you your weighted average and letter grade.</>}
+      related={["/", "/test-grade-calculator", "/gpa-calculator"]}
+      toc={[
+        { id: "calculator", label: "Grade calculator" },
+        { id: "formula", label: "How grades are weighted" },
+        { id: "examples", label: "Worked examples" },
+        { id: "weights", label: "Weights under 100%" },
+        { id: "letter-grades", label: "Letter grade table" },
+        { id: "faq", label: "FAQ" },
+      ]}
+      schema={[
+        appSchema("Grade Calculator", "/grade-calculator", "Weighted grade calculator for assignments, quizzes and tests in percents, letters or points."),
+        faqSchema(faqData),
+      ]}
+    >
+      <section id="calculator" style={{ scrollMarginTop: 80 }}>
         <div className="dc-panel">
           <div className="dc-panel-head">
             <h2 className="dc-panel-title">Add your grades</h2>
@@ -289,104 +284,84 @@ export default function GradeCalculator() {
             </div>
           )}
         </div>
-
-        <p className="dc-micro">🔒 Nothing stored · All calculations happen in your browser</p>
+        <p className="dc-micro">Nothing is stored. Everything is worked out in your browser.</p>
       </section>
 
-      {/* ═════════════ FEATURES ═════════════ */}
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 1060, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">Why it helps</span>
-            <h2 className="dc-h2">Built for how classes <u>really</u> grade</h2>
-            <p className="dc-lead">Simple tools that actually work when you need them.</p>
-          </div>
-          <div className="dc-grid3">
-            {[
-              { icon: <Layers style={{ width: 22, height: 22 }} />, title: "Works with any format", desc: "Percentages, letter grades, raw points — switch between formats any time. The conversions are handled for you." },
-              { icon: <RefreshCw style={{ width: 22, height: 22 }} />, title: "Test what-ifs fast", desc: "Want to see what happens if you bomb the next quiz? Change one number and hit calculate again." },
-              { icon: <TrendingUp style={{ width: 22, height: 22 }} />, title: "Handles edge cases", desc: "Weights don't add to 100 yet? Fine. Extra credit above 100%? Enter it. No weights at all? You get a plain average." },
-            ].map((f, i) => (
-              <div key={i} className="dc-card">
-                <div className="dc-card-ico">{f.icon}</div>
-                <h3>{f.title}</h3>
-                <p>{f.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <h2 id="formula">How a weighted grade is calculated</h2>
+      <p>
+        Most classes don't count every piece of work the same. A midterm worth 30% moves your grade far more than a
+        homework set worth 5%. A grade calculator handles this with a weighted average: multiply each grade by its
+        weight, add those up, and divide by the total weight you've entered.
+      </p>
+      <div className="fgc-formula">
+        Grade = (g₁ × w₁ + g₂ × w₂ + … + gₙ × wₙ) ÷ (w₁ + w₂ + … + wₙ)
+        <small>g = each grade in percent · w = its weight</small>
+      </div>
+      <p>
+        When the weights add up to exactly 100%, the bottom of the fraction is just 100, so your grade is simply the sum
+        of each grade times its weight. Leave every weight blank and each grade counts equally, which gives a plain average.
+      </p>
 
-      {/* ═════════════ FORMULA ═════════════ */}
-      <section className="dc-sec cream">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">The math</span>
-            <h2 className="dc-h2">How weighted grades <u>work</u></h2>
-            <p className="dc-lead">Here's how your prof actually calculates your grade.</p>
-          </div>
-          <div className="dc-card" style={{ padding: 32 }}>
-            <p style={{ marginBottom: 20 }}>
-              Not everything counts the same. A final worth 30% matters way more than homework worth 5%. Each grade is multiplied by its weight, everything is added up, then divided by the total weight.
-            </p>
-            <div className="dc-formula" style={{ marginBottom: 22 }}>Grade = Σ(score × weight) ÷ Σ(weight)</div>
-            <p className="dc-kicker">Quick example</p>
-            <p style={{ marginBottom: 14 }}>
-              You have 88% on homework (20%), 75% on your midterm (30%), and 92% on quizzes (15%):
-            </p>
-            <div className="dc-code">
-              <div>(88 × 0.20) + (75 × 0.30) + (92 × 0.15)</div>
-              <div>= 17.6 + 22.5 + 13.8 = 53.9</div>
-              <div><span className="hl">53.9 ÷ 0.65 = 82.9%</span> ← your grade</div>
-            </div>
-            <p style={{ marginTop: 18 }}>
-              That 75% midterm pulls you down more than the 92% quizzes help because the midterm's worth more. Once you get how weighting works, you know where to focus your effort.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h3 id="examples">Example: a class graded by category</h3>
+      <p>Priya's biology class has four categories. She's halfway through the term, so the final hasn't happened yet:</p>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Category</th><th>Grade</th><th>Weight</th></tr></thead>
+          <tbody>
+            <tr><td>Labs</td><td>91%</td><td>25%</td></tr>
+            <tr><td>Quizzes</td><td>84%</td><td>15%</td></tr>
+            <tr><td>Midterm</td><td>76%</td><td>30%</td></tr>
+            <tr><td>Final exam</td><td>not taken</td><td>30%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="fgc-steps">
+        <p>Grade = (91 × 25 + 84 × 15 + 76 × 30) ÷ (25 + 15 + 30)</p>
+        <p>Grade = (2275 + 1260 + 2280) ÷ 70 = 5815 ÷ 70 = 83.07%</p>
+      </div>
+      <p>
+        That's a B on what's been graded so far. If Priya types 85 into the target box, the grade calculator tells her she
+        needs to average <strong>89.5%</strong> on the remaining 30% to get there: (100 × 85 − 5815) ÷ 30 = 89.5.
+      </p>
 
-      {/* ═════════════ FAQ ═════════════ */}
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">FAQ</span>
-            <h2 className="dc-h2">Common questions</h2>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {faqData.map((faq, idx) => (
-              <div key={idx} className={`dc-faq ${openFaq === idx ? "open" : ""}`}>
-                <button onClick={() => setOpenFaq(openFaq === idx ? null : idx)} aria-expanded={openFaq === idx}>
-                  <span>{faq.question}</span>
-                  <ChevronDown style={{ width: 18, height: 18, flexShrink: 0, transition: "transform 0.25s", transform: openFaq === idx ? "rotate(180deg)" : "none" }} />
-                </button>
-                <div className="dc-faq-body" style={{ maxHeight: openFaq === idx ? 400 : 0 }}>
-                  <p>{faq.answer}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <h3>Example: a class graded in points</h3>
+      <p>
+        Some teachers just add up points. Switch the calculator to <strong>Points</strong> and leave the weights empty.
+        It then divides total points earned by total points possible, which is how a points-based gradebook works:
+      </p>
+      <div className="fgc-steps">
+        <p>Quiz 27/30 · Project 44/50 · Test 71/80</p>
+        <p>(27 + 44 + 71) ÷ (30 + 50 + 80) = 142 ÷ 160 = 88.75% (B+)</p>
+      </div>
+      <p>
+        Notice the test counts for more than the quiz simply because it's worth more points. If your syllabus gives the
+        categories fixed percentages instead, fill in the weights and each row's percentage is weighted by them.
+      </p>
 
-      <CalculatorLinks current="/grade-calculator" />
+      <h3>Example: letter grades</h3>
+      <p>
+        In <strong>Letters</strong> mode each letter is turned into a set percentage (A = 95%, B+ = 89%, C = 75% and so
+        on), and those are averaged with your weights. An A on a 40% project, a B+ on a 35% exam and a C on 25% of
+        homework works out to 0.40 × 95 + 0.35 × 89 + 0.25 × 75 = <strong>87.9%</strong>, a B+.
+      </p>
 
-      {/* ═════════════ CTA ═════════════ */}
-      <section className="dc-sec ink">
-        <div style={{ maxWidth: 760, margin: "0 auto", textAlign: "center" }}>
-          <span className="dc-tag">Finals week?</span>
-          <h2 className="dc-h2">Got a final exam <u>coming up</u>?</h2>
-          <p className="dc-lead" style={{ marginBottom: 34 }}>
-            The Final Grade Calculator tells you exactly what score you need on your final to hit your target grade.
-          </p>
-          <Link href="/" className="dc-cta-btn">
-            Final Grade Calculator
-            <ArrowRight style={{ width: 18, height: 18 }} />
-          </Link>
-        </div>
-      </section>
+      <h2 id="weights">What if my weights don't add up to 100%?</h2>
+      <p>
+        That's normal partway through a term. The grade calculator divides by the weight you've entered, so the result is
+        your average on the work graded so far, which is the same number your teacher's gradebook shows. A few things to watch:
+      </p>
+      <ul>
+        <li><strong>Over 100%</strong> usually means a typo or a category counted twice. Check your syllabus.</li>
+        <li><strong>Rows with a grade but no weight</strong> are left out once other rows have weights. The result tells you how many.</li>
+        <li><strong>Unticked rows</strong> stay on screen but don't count, which is handy for testing "what if this quiz gets dropped?"</li>
+      </ul>
 
-      <Footer />
-    </div>
+      <h2 id="letter-grades">Letter grades and percentages</h2>
+      <p>The letter shown with your result uses this common US scale. If your school's cut-offs differ, go by your syllabus.</p>
+      <LetterGradeTable />
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <FaqList items={faqData} />
+    </CalcPage>
   );
 }

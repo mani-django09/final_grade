@@ -1,4 +1,4 @@
-/* Homepage: a clean, reference-style final grade calculator page.
+/* Calculator pages: a clean, reference-style layout shared by every tool.
    One reading column with the calculators in tinted boxes, plain article
    typography underneath, and a slim sidebar of related tools on desktop. */
 
@@ -14,13 +14,13 @@
 /* ── Article typography ───────────────────────── */
 .fgc-h1 { font-size: 2rem; font-weight: 700; color: #111; letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 10px; }
 .fgc-lead { font-size: 1.05rem; line-height: 1.6; color: #374151; margin: 0 0 16px; }
-.fgc-main h2 { font-size: 1.45rem; font-weight: 700; color: #111; letter-spacing: -0.01em; margin: 44px 0 12px; scroll-margin-top: 80px; }
-.fgc-main h3 { font-size: 1.1rem; font-weight: 700; color: #111; margin: 28px 0 8px; }
-.fgc-main p, .fgc-main li { font-size: 1rem; line-height: 1.7; color: #374151; }
-.fgc-main p { margin: 0 0 14px; }
-.fgc-main ul, .fgc-main ol { margin: 0 0 14px; padding-left: 22px; }
-.fgc-main li { margin-bottom: 4px; }
-.fgc-main a { color: #1d4ed8; }
+.fgc-main h2:not(.dc-panel *) { font-size: 1.45rem; font-weight: 700; color: #111; letter-spacing: -0.01em; margin: 44px 0 12px; scroll-margin-top: 80px; }
+.fgc-main h3:not(.dc-panel *) { font-size: 1.1rem; font-weight: 700; color: #111; margin: 28px 0 8px; }
+.fgc-main p:not(.dc-panel *), .fgc-main li:not(.dc-panel *) { font-size: 1rem; line-height: 1.7; color: #374151; }
+.fgc-main p:not(.dc-panel *) { margin: 0 0 14px; }
+.fgc-main ul:not(.dc-panel *), .fgc-main ol:not(.dc-panel *) { margin: 0 0 14px; padding-left: 22px; }
+.fgc-main li:not(.dc-panel *) { margin-bottom: 4px; }
+.fgc-main a:not(.dc-panel *) { color: #1d4ed8; }
 .fgc-main strong { color: #111; }
 
 /* Related-tool pills under the intro */
@@ -134,7 +134,7 @@
 @media (max-width: 560px) {
   .fgc-wrap { padding: 20px 14px 48px; }
   .fgc-h1 { font-size: 1.65rem; }
-  .fgc-main h2 { font-size: 1.3rem; }
+  .fgc-main h2:not(.dc-panel *) { font-size: 1.3rem; }
   .fgc-box { padding: 14px; }
   .fgc-fields { gap: 8px; }
   .fgc-field label { font-size: 0.78rem; }
@@ -145,4 +145,27 @@
 
 @media print {
   .fgc-side, .fgc-btns, .fgc-link-btn { display: none !important; }
+}
+
+/* ── Tool panels from design-c.css, restyled to sit in the reading column ── */
+.fgc-main .dc-panel {
+  max-width: none; margin: 0 0 8px; padding: 18px; border-radius: 12px;
+  background: #f6f4ee; border: 1px solid #e7e2d6; box-shadow: none; overflow: visible;
+}
+.fgc-main .dc-panel-title { font-size: 1rem; font-weight: 600; }
+.fgc-main .dc-input, .fgc-main .dc-select { border-color: #cfc8b6; }
+.fgc-main .dc-input:hover:not(:focus), .fgc-main .dc-select:hover:not(:focus) { border-color: #a8a08b; }
+.fgc-main .dc-seg { background: #ece8dc; }
+.fgc-main .dc-seg button:hover:not(.on) { background: #e2ddcf; }
+.fgc-main .dc-add { background: #fbfaf6; border-color: #cfc8b6; }
+.fgc-main .dc-result, .fgc-main .dc-empty { background: #fff; border: 1px solid #e7e2d6; border-radius: 10px; box-shadow: none; }
+.fgc-main .dc-result { padding: 16px; margin-top: 14px; }
+.fgc-main .dc-col-head { color: #4b5563; font-size: 0.85rem; }
+.fgc-main .dc-hint { font-size: 0.85rem; }
+.fgc-main .dc-res-note { font-size: 0.85rem; }
+.fgc-main .dc-chip span { font-size: 0.68rem; }
+.fgc-main .dc-micro { text-align: left; margin: 8px 0 0 !important; font-size: 0.8rem !important; color: #6b7280 !important; }
+@media (max-width: 720px) {
+  .fgc-main .dc-panel { padding: 14px; border-radius: 12px; }
+  .fgc-main .dc-row { border-bottom-color: #e7e2d6; }
 }

@@ -8,9 +8,9 @@ export interface Faq {
 }
 
 /** WebApplication + FAQPage + Breadcrumb JSON-LD for a GPA tool page. */
-export function GpaSchema({ name, description, path, faqs }: { name: string; description: string; path: string; faqs: Faq[] }) {
+export function gpaSchemas(name: string, description: string, path: string, faqs: Faq[]): object[] {
   const url = `https://finalgradecalculators.us${path}`;
-  const data = [
+  return [
     {
       "@context": "https://schema.org/",
       "@type": "WebApplication",
@@ -36,13 +36,6 @@ export function GpaSchema({ name, description, path, faqs }: { name: string; des
       ],
     },
   ];
-  return (
-    <>
-      {data.map((d, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
-      ))}
-    </>
-  );
 }
 
 export function FaqSection({ faqs }: { faqs: Faq[] }) {
@@ -106,7 +99,7 @@ export function GpaBreadcrumb({ name }: { name: string }) {
   const sep = <span aria-hidden="true" style={{ color: "#999" }}>›</span>;
   const a = { color: "#444", textDecoration: "none", fontWeight: 600 } as const;
   return (
-    <nav aria-label="Breadcrumb" style={{ maxWidth: 1100, margin: "0 auto 18px", fontSize: "0.82rem", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+    <nav aria-label="Breadcrumb" style={{ margin: "0 0 14px", fontSize: "0.85rem", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
       <Link href="/" style={a}>Home</Link>{sep}
       <Link href="/gpa-calculator" style={a}>GPA Calculator</Link>{sep}
       <span aria-current="page" style={{ color: "#111", fontWeight: 700 }}>{name}</span>

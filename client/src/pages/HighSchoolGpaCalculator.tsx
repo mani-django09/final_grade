@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import NumInput from "@/components/NumInput";
-import { FaqSection, GpaBreadcrumb, GpaSchema, GpaToolLinks, type Faq } from "@/components/GpaShared";
+import { GpaBreadcrumb, gpaSchemas, type Faq } from "@/components/GpaShared";
 import { useSeo } from "@/hooks/useSeo";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useHighlightOnChange } from "@/hooks/useHighlightOnChange";
@@ -11,7 +9,7 @@ import {
   calculateGpa, letterForGpa, GRADE_OPTIONS, LEVEL_LABELS,
   type CourseLevel, type GpaCourse,
 } from "@shared/gradeMath";
-import "@/styles/design-c.css";
+import CalcPage, { FaqList, appSchema, faqSchema } from "@/components/CalcPage";
 
 const PATH = "/high-school-gpa-calculator";
 const YEARS = [9, 10, 11, 12] as const;
@@ -88,7 +86,24 @@ export default function HighSchoolGpaCalculator() {
   const smCols = "1.05fr 1.2fr 0.75fr 30px";
 
   return (
-    <div className="dc-page">
+    <CalcPage
+      path="/high-school-gpa-calculator"
+      title="High School GPA Calculator"
+      headerPage="gpa-calculator"
+      crumbs={<GpaBreadcrumb name="High School GPA Calculator" />}
+      lead={<>Add your classes for each year from 9th to 12th grade. The high school GPA calculator shows your weighted and
+        unweighted GPA side by side, for one year or all four, the two numbers college applications ask for.</>}
+      related={["/gpa-calculator", "/weighted-gpa-calculator", "/cumulative-gpa-calculator"]}
+      toc={[
+        { id: "calculator", label: "High school GPA calculator" },
+        { id: "method", label: "How to calculate it" },
+        { id: "examples", label: "Worked examples" },
+        { id: "weighted", label: "Weighted vs unweighted" },
+        { id: "colleges", label: "What colleges see" },
+        { id: "faq", label: "FAQ" },
+      ]}
+      schema={gpaSchemas("High School GPA Calculator", "Calculate weighted and unweighted high school GPA across grades 9–12.", PATH, faqs)}
+    >
       <style>{`
         .hs-years { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; padding-top: 12px; border-top: 1px solid #eeeeec; }
         .hs-year { padding: 0 12px; border-left: 1px solid #eeeeec; }
@@ -103,25 +118,7 @@ export default function HighSchoolGpaCalculator() {
         @media (max-width: 720px) { .hs-year { padding: 0 8px; } .hs-year span { font-size: 0.58rem; } }
       `}</style>
 
-      <GpaSchema name="High School GPA Calculator" description="Calculate weighted and unweighted high school GPA across grades 9–12." path={PATH} faqs={faqs} />
-      <Header activePage="gpa-calculator" />
-
-      <section className="dc-hero">
-        <GpaBreadcrumb name="High School GPA Calculator" />
-        <div className="dc-intro">
-          <div>
-            <span className="dc-tag">High School GPA Calculator</span>
-            <h1 className="dc-h1">Your high school GPA, <u>all four years</u></h1>
-            <p className="dc-sub">Add your classes for each grade, 9th through 12th. You'll see your weighted and unweighted GPA together — the two numbers colleges actually look at.</p>
-          </div>
-          <div className="dc-tiles">
-            <div className="dc-tile"><b>9 → 12</b><span>every grade level</span></div>
-            <div className="dc-tile"><b>2 GPAs</b><span>weighted + unweighted</span></div>
-            <div className="dc-tile"><b>AP · IB</b><span>Honors bonus built in</span></div>
-            <div className="dc-tile"><b>0</b><span>data stored</span></div>
-          </div>
-        </div>
-
+      <section id="calculator" style={{ scrollMarginTop: 80 }}>
         <div className="dc-panel">
           <div className="dc-panel-head">
             <div>
@@ -222,64 +219,75 @@ export default function HighSchoolGpaCalculator() {
             <div className="dc-empty">Pick a grade for at least one class to see your high school GPA.</div>
           )}
         </div>
-
-        <p className="dc-micro">🔒 Nothing stored · Everything is calculated in your browser</p>
+        <p className="dc-micro">Nothing is stored. Everything is worked out in your browser.</p>
       </section>
 
-      <section className="dc-sec white">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">The method</span>
-            <h2 className="dc-h2">How to calculate a <u>high school GPA</u></h2>
-            <p className="dc-lead">Four steps, the same way your school counselor does it.</p>
-          </div>
-          <div className="dc-card" style={{ padding: 32 }}>
-            <ol style={{ paddingLeft: 20, margin: "0 0 22px", lineHeight: 1.9, color: "#333" }}>
-              <li>Take the <strong>final grade</strong> for every class on your transcript (not quarter or progress grades).</li>
-              <li>Convert each letter to points: A = 4, B = 3, C = 2, D = 1, F = 0. For weighted GPA, add +0.5 for Honors and +1.0 for AP/IB.</li>
-              <li>Multiply the points by the class's credits — usually 1 for a full year, 0.5 for a semester.</li>
-              <li>Add all the points and divide by your total credits.</li>
-            </ol>
-            <p className="dc-kicker">Example: a sophomore's year</p>
-            <div className="dc-code">
-              <div>AP World History A → 5.0 × 1 = 5.0</div>
-              <div>Honors English B+ → 3.8 × 1 = 3.8</div>
-              <div>Geometry B → 3.0 × 1 = 3.0</div>
-              <div>Health A (semester) → 4.0 × 0.5 = 2.0</div>
-              <div><span className="hl">13.8 ÷ 3.5 credits = 3.94 weighted</span></div>
-            </div>
-            <p style={{ marginTop: 18 }}>
-              The same year unweighted is (4.0 + 3.3 + 3.0 + 2.0) ÷ 3.5 = <strong>3.51</strong>. That gap — a 3.94 next to a 3.51 — is exactly why colleges ask about course rigor alongside your GPA.
-            </p>
-          </div>
-        </div>
-      </section>
+      <h2 id="method">How to calculate a high school GPA</h2>
+      <ol>
+        <li>Take the <strong>final grade</strong> for every class on your transcript, not quarter or progress grades.</li>
+        <li>Turn each letter into points: A = 4, B = 3, C = 2, D = 1, F = 0 (with plus and minus steps in between).</li>
+        <li>For a weighted GPA, add 0.5 for Honors and 1.0 for AP, IB or dual-enrollment classes.</li>
+        <li>Multiply by the class's credits, usually 1 for a full-year class and 0.5 for a semester.</li>
+        <li>Add up the points and divide by your total credits.</li>
+      </ol>
+      <div className="fgc-formula">
+        High school GPA = Σ (grade points × credits) ÷ Σ credits
+        <small>Weighted: add the Honors or AP bonus to each class's grade points first</small>
+      </div>
 
-      <section className="dc-sec cream">
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="dc-sec-head">
-            <span className="dc-tag">Benchmarks</span>
-            <h2 className="dc-h2">What your GPA means for <u>college</u></h2>
-            <p className="dc-lead">Rough unweighted ranges. Every college weighs GPA alongside rigor, essays and activities.</p>
-          </div>
-          <div className="dc-card dc-table-wrap" style={{ padding: 20 }}>
-            <table className="dc-table">
-              <thead><tr><th>Unweighted GPA</th><th>Average</th><th>Typical college fit</th></tr></thead>
-              <tbody>
-                <tr><td>3.8 – 4.0</td><td>A</td><td>Competitive at highly selective schools</td></tr>
-                <tr><td>3.5 – 3.79</td><td>A- / B+</td><td>Strong at selective schools and flagship universities</td></tr>
-                <tr><td>3.0 – 3.49</td><td>B</td><td>Meets requirements at most four-year colleges</td></tr>
-                <tr><td>2.5 – 2.99</td><td>B- / C+</td><td>Many state schools; strong upward trend helps</td></tr>
-                <tr><td>2.0 – 2.49</td><td>C</td><td>Community college, then transfer, is a common path</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      <h3 id="examples">Example: a sophomore year</h3>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Class</th><th>Grade</th><th>Credits</th><th>Unweighted</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>AP World History</td><td>A</td><td>1</td><td>4.0</td><td>5.0</td></tr>
+            <tr><td>Honors English 10</td><td>B+</td><td>1</td><td>3.3</td><td>3.8</td></tr>
+            <tr><td>Geometry</td><td>B</td><td>1</td><td>3.0</td><td>3.0</td></tr>
+            <tr><td>Health (semester)</td><td>A</td><td>0.5</td><td>4.0</td><td>4.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="fgc-steps">
+        <p>Weighted: (5.0 + 3.8 + 3.0 + 4.0 × 0.5) ÷ 3.5 = 13.8 ÷ 3.5 = 3.94</p>
+        <p>Unweighted: (4.0 + 3.3 + 3.0 + 4.0 × 0.5) ÷ 3.5 = 12.3 ÷ 3.5 = 3.51</p>
+      </div>
+      <p>
+        Same grades, two GPAs. The gap comes entirely from the AP and Honors classes, which is why colleges look at course
+        rigor next to the number itself.
+      </p>
 
-      <FaqSection faqs={faqs} />
-      <GpaToolLinks current={PATH} />
-      <Footer />
-    </div>
+      <h3>Example: four years together</h3>
+      <p>
+        Your overall high school GPA is not the average of four yearly GPAs; it is weighted by credits. A student with a
+        3.20 over 7 credits in 9th grade and a 3.80 over 7.5 credits in 10th has (3.20 × 7 + 3.80 × 7.5) ÷ 14.5 =
+        <strong> 3.51</strong> so far. Fill in each year in the high school GPA calculator and it combines them this way.
+      </p>
+
+      <h2 id="weighted">Weighted vs unweighted GPA</h2>
+      <p>
+        An <strong>unweighted GPA</strong> uses the 4.0 scale for every class, so an A is a 4.0 whether it was in AP
+        Calculus or study hall. A <strong>weighted GPA</strong> rewards harder classes and can go above 4.0, typically up
+        to 5.0. Most transcripts show both. Many colleges recalculate an unweighted GPA from your core classes so they can
+        compare applicants from different schools fairly.
+      </p>
+
+      <h2 id="colleges">What your GPA means for college</h2>
+      <p>Rough unweighted ranges. Every college weighs GPA alongside course rigor, essays and activities.</p>
+      <div className="fgc-table-wrap">
+        <table className="fgc-table">
+          <thead><tr><th>Unweighted GPA</th><th>Average</th><th>Typical college fit</th></tr></thead>
+          <tbody>
+            <tr><td>3.8 – 4.0</td><td>A</td><td>Competitive at highly selective schools</td></tr>
+            <tr><td>3.5 – 3.79</td><td>A- / B+</td><td>Strong at selective schools and flagship universities</td></tr>
+            <tr><td>3.0 – 3.49</td><td>B</td><td>Meets requirements at most four-year colleges</td></tr>
+            <tr><td>2.5 – 2.99</td><td>B- / C+</td><td>Many state schools; an upward trend helps</td></tr>
+            <tr><td>2.0 – 2.49</td><td>C</td><td>Community college, then transfer, is a common path</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <FaqList items={faqs} />
+    </CalcPage>
   );
 }
